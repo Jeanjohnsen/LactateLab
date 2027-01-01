@@ -1,5 +1,5 @@
 import type { Check, CompareNote, Grade, Level, MethodId, NoAnswer, VerdictReason, ZoneModel } from 'lactatelab'
-import type { Say, Texts } from './en'
+import { eitherWay, type Say, type Texts } from './en'
 
 /** "2,6" */
 const comma = (v: number, digits?: number) => (digits === undefined ? String(v) : v.toFixed(digits)).replace('.', ',')
@@ -29,7 +29,7 @@ function reason(r: VerdictReason, s: Say, stages: { intensity: number }[]): stri
     case 'no-answer':
       return noAnswer[r.reason]
     case 'wide-interval':
-      return `Usikkerheden i prøverne betyder, at den kan ligge ${s.pct(r.share)} højere eller lavere.`
+      return `Usikkerheden i prøverne betyder, at den kan ${s.pace ? 'være' : 'ligge'} ${eitherWay(r, s, s.pace ? ['langsommere', 'hurtigere'] : ['lavere', 'højere'], 'eller', 'op til')}.`
     case 'often-fails':
       return `Med lidt andre prøver finder metoden ofte ingen tærskel (${s.pct(r.share)} af gangene).`
     case 'one-stage': {

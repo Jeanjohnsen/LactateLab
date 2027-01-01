@@ -5,9 +5,21 @@ export interface Say {
   /** "268 W" */
   at: (v: number) => string
   pct: (share: number) => string
+  /** Efforts are written as a pace, where a lower number is a harder effort. */
+  pace: boolean
 }
 
 const mmol = (v: number) => `${v.toFixed(1)} mmol/L`
+
+/** "5% higher or lower", or "up to 28% lower or 8% higher" when the two sides differ. A side that is nothing is left out. */
+export function eitherWay(r: { below: number; above: number }, s: Say, [down, up]: [string, string], or: string, upTo: string): string {
+  const below = s.pct(r.below)
+  const above = s.pct(r.above)
+  const none = s.pct(0)
+  if (below === above) return `${above} ${up} ${or} ${down}`
+  const sides = [below !== none && `${below} ${down}`, above !== none && `${above} ${up}`]
+  return `${upTo} ${sides.filter(Boolean).join(` ${or} `)}`
+}
 
 const level: Record<Level, { name: string; short: string; plain: string }> = {
   LT1: { name: 'First threshold (LT1)', short: 'LT1', plain: 'Where lactate starts to rise. Easy training stays below it.' },
@@ -32,7 +44,7 @@ function reason(r: VerdictReason, s: Say, stages: { intensity: number }[]): stri
     case 'no-answer':
       return noAnswer[r.reason]
     case 'wide-interval':
-      return `It could be ${s.pct(r.share)} higher or lower from the samples alone.`
+      return `It could be ${eitherWay(r, s, s.pace ? ['slower', 'faster'] : ['lower', 'higher'], 'or', 'up to')} from the samples alone.`
     case 'often-fails':
       return `With slightly different samples this method often finds no threshold (${s.pct(r.share)} of the time).`
     case 'one-stage': {

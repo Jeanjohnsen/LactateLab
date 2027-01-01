@@ -5,7 +5,7 @@ import { Changes } from '@/components/Changes'
 import { Figure } from '@/components/Figure'
 import { ZoneTable } from '@/components/Zones'
 import { t } from '@/i18n'
-import { athleteName, dateText, editable, methodName, mmol, number, percent, range, shortSource, unitName, withUnit, type Units } from '@/lib/format'
+import { athleteName, dateText, editable, methodName, mmol, number, range, sayIn, shortSource, unitName, withUnit, type Units } from '@/lib/format'
 import { earlierTest } from '@/lib/library'
 import { usePair } from '@/lib/useComparison'
 import { useStore, type Session } from '@/state/session'
@@ -19,7 +19,7 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
   if (!curve || !lt1 || !lt2) {
     return <div className="p-6"><p>{t.report.missing}</p><a className="button mt-3" href="#/test">{t.report.back}</a></div>
   }
-  const say = { at: (v: number) => withUnit(v, units), pct: (s: number) => percent(s) }
+  const say = sayIn(units)
   const zones = verdicts.lt2.grade === 'none' ? null : zonesOf({
     model: session.zoneModel, sport: session.sport, stages,
     lt1: verdicts.lt1.grade === 'none' ? null : lt1.intensity, lt2: lt2.intensity,

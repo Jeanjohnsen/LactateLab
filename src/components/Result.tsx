@@ -1,7 +1,7 @@
 import { Printer } from 'lucide-react'
 import { METHOD_IDS, METHODS, type Analysis, type Level, type MethodId } from 'lactatelab'
 import { t } from '@/i18n'
-import { methodName, mmol, number, percent, range, unitName, value, withUnit, type Units } from '@/lib/format'
+import { methodName, mmol, number, range, sayIn, unitName, value, withUnit, type Units } from '@/lib/format'
 import { useStore } from '@/state/session'
 import { GradeMark, LevelKey } from './ui'
 
@@ -12,7 +12,7 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
   if (!analysis.curve) {
     return <p className="max-w-prose text-lg text-ink-2">{t.result.empty}</p>
   }
-  const say = { at: (v: number) => withUnit(v, units), pct: (s: number) => percent(s) }
+  const say = sayIn(units)
   return (
     <div>
       <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
@@ -70,7 +70,7 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
 }
 
 export function Checks({ analysis, units }: { analysis: Analysis; units: Units }) {
-  const say = { at: (v: number) => withUnit(v, units), pct: (s: number) => percent(s) }
+  const say = sayIn(units)
   return (
     <section aria-label={t.checks.title}>
       <h2 className="text-xl">{t.checks.title}</h2>
