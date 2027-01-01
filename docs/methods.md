@@ -69,14 +69,22 @@ state with stages of 4 to 10 minutes, but lay 7 to 8% above a 45-minute time tri
 
 ### What goes in
 
-The error of the meter, as sd = √(constant² + (share × lactate)²):
+The error of one sample, as sd = √(constant² + (share × lactate)²):
 
-| | constant | share | at 1 / 4 / 8 mmol/L | based on |
-|---|---|---|---|---|
-| Hand-held | 0.10 | 5% | 0.11 / 0.22 / 0.41 | [Mentzoni et al., 2024](https://doi.org/10.1007/s00421-024-05572-6): 0.15 to 0.22 across 0.9 to 4.9 mmol/L; [Bonaventura et al., 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306774/); [Tanner et al., 2010](https://doi.org/10.1007/s00421-010-1379-9): 0.1 below 4 and 0.5 above 8 for the Lactate Pro |
-| Laboratory | 0.04 | 2% | 0.04 / 0.09 / 0.16 | Mentzoni et al., 2024: 0.06 between two stationary analysers |
+| | constant | share | at 1 / 4 / 8 mmol/L |
+|---|---|---|---|
+| Hand-held | 0.15 | 7.5% | 0.17 / 0.34 / 0.62 |
+| Laboratory | 0.08 | 4% | 0.09 / 0.18 / 0.33 |
 
-The scatter of the test itself then raises or lowers that error. The published error counts as four samples, so a
+These are larger than the error of the meters alone. For hand-held meters that is 0.15 to 0.22 across 0.9 to 4.9 mmol/L
+([Mentzoni et al., 2024](https://doi.org/10.1007/s00421-024-05572-6)), 0.1 below 4 and 0.5 above 8 for the Lactate Pro
+([Tanner et al., 2010](https://doi.org/10.1007/s00421-010-1379-9)), and 2 to 4% at high values
+([Bonaventura et al., 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4306774/)). Between two stationary analysers it is 0.06
+(Mentzoni et al.). But a sample is also a drop of blood, taken at one moment from one finger. Until January 2027 the app
+assumed 0.10 and 5%, and 0.04 and 2%. In real step tests the samples scattered 1.3 to 1.8 times as much as that, so the
+values were raised: see [the check](#the-error-of-the-samples).
+
+The scatter of the test itself then raises or lowers that error. The assumed error counts as four samples, so a
 single lucky fit cannot make the interval vanish and a messy test still widens it.
 
 The test is re-sampled 400 times with that error, every method is run on each copy, and the middle 90% is shown.
@@ -87,30 +95,31 @@ Made-up athletes with a known curve, "measured" with that error
 ([the script](../packages/core/scripts/simulate.ts), 300 tests each). The interval should contain the true value 90
 times out of 100.
 
-| | inside, hand-held | typical width | inside, laboratory | typical width | inside, if the meter is 60% worse than assumed |
+| | inside, hand-held | typical width | inside, laboratory | typical width | inside, if the error is 60% larger than assumed |
 |---|---|---|---|---|---|
-| Baseline + 0.5 | 90% | ±12% | 91% | ±4% | 82% |
-| Baseline + 1.0 | 90% | ±5% | 91% | ±2% | 82% |
-| Log-log | 94% | ±10% | 93% | ±6% | 87% |
-| Lowest lactate/intensity | 92% | ±15% | 95% | ±7% | 84% |
-| LTP1 | 95% | ±12% | 96% | ±6% | 91% |
-| Fixed 2 | 91% | ±3% | 90% | ±2% | 82% |
-| Modified Dmax | 95% | ±5% | 97% | ±3% | 86% |
-| Dmax | 93% | ±3% | 96% | ±1% | 88% |
-| Exponential Dmax | 91% | ±2% | 93% | ±1% | 83% |
-| Log-log Modified Dmax | 92% | ±4% | 94% | ±2% | 86% |
-| IAT | 92% | ±5% | 94% | ±2% | 85% |
-| LTP2 | 96% | ±5% | 97% | ±2% | 92% |
-| Fixed 4 | 92% | ±2% | 95% | ±1% | 83% |
+| Baseline + 0.5 | 90% | ±18% | 91% | ±9% | 83% |
+| Baseline + 1.0 | 91% | ±7% | 90% | ±4% | 83% |
+| Log-log | 94% | ±13% | 94% | ±9% | 86% |
+| Lowest lactate/intensity | 92% | ±18% | 94% | ±12% | 81% |
+| LTP1 | 94% | ±15% | 96% | ±10% | 92% |
+| Fixed 2 | 90% | ±5% | 90% | ±3% | 80% |
+| Modified Dmax | 89% | ±6% | 97% | ±4% | 79% |
+| Dmax | 94% | ±4% | 94% | ±2% | 86% |
+| Exponential Dmax | 91% | ±3% | 91% | ±1% | 82% |
+| Log-log Modified Dmax | 94% | ±5% | 94% | ±3% | 86% |
+| IAT | 91% | ±7% | 94% | ±4% | 83% |
+| LTP2 | 95% | ±6% | 97% | ±4% | 93% |
+| Fixed 4 | 93% | ±2% | 93% | ±1% | 86% |
 
 "True value" means what the same method gives without measurement error. The simulation cannot say which method is
 right about the body, only how much the samples blur it. Real tests have errors it does not know about: sweat on the
-strip, a late sample, a stage that was not steady. [Real tests](#the-error-of-the-meters) scatter more than these, and the
-range probably holds the true value 8 to 9 times in 10.
+strip, a late sample, a stage that was not steady. When [real tests](#does-the-range-hold-on-real-tests) are made again with
+their own scatter, the range holds the true value 85 to 96% of the time.
 
-**The plain result:** with a hand-held meter and one rest sample, LT1 is known to within about 12% and LT2 to within
-about 5%. The app shows that instead of hiding it, and suggests what helps: two rest samples averaged, more stages
-around the first rise, a laboratory analyser.
+**The plain result:** with a hand-held meter and one rest sample, LT1 is known to within about 18% and LT2 to within
+about 6%. LT1 is shaky in four of five such made-up tests (three of five before the assumed error was raised). The app shows
+that instead of hiding it, and suggests what helps: two rest samples averaged, more stages around the first rise, a
+laboratory analyser.
 
 ### Why the number can sit at the end of its range
 
@@ -147,8 +156,9 @@ same athlete going to 7 to 13 mmol/L, the simulation gives:
 in a typical test. That is how the method works and does not lower the grade, but the app shows it.
 
 **A sample that does not fit** is one that disagrees with two different curves through all the other samples. In 400
-ordinary simulated tests this was raised in 0.5%. A sample 1 mmol/L too high was found in 96%, one 0.5 mmol/L too high
-in only 25%.
+ordinary simulated tests this was raised in 0.3%. A sample 1.5 mmol/L too high was found in 98%, one 1 mmol/L too high in
+67%, and one 0.5 mmol/L too high in only 6%. Before the assumed error was raised, those were 100%, 96% and 25%: an app that
+expects more error calls fewer samples odd. In the 314 real tests it now points at one in 18, before in 50.
 
 ## Comparing two tests
 
@@ -174,7 +184,7 @@ men on bicycles ([the script](../packages/core/scripts/validate.ts)). The raw da
 | [Heuberger et al., 2018](https://doi.org/10.1371/journal.pone.0206846), [data](https://doi.org/10.6084/m9.figshare.7240571) (CC BY 4.0) | 49 | 218: up to five each in ten weeks, 5-min stages, hand-held meter | two tests of one athlete; a 45-min time trial and a race |
 | [Pallarés et al., 2016](https://doi.org/10.1371/journal.pone.0163389) (CC BY 4.0) | 14 | 28: two each, 2 to 5 days apart, 25 W every minute, hand-held meter | two tests of one athlete; steady state for 13 |
 | [Jamnick et al., 2018](https://doi.org/10.1371/journal.pone.0199794), [data](https://osf.io/293ns/) (no licence stated) | 17 | 68: four each, stages of 3, 4, 7 and 10 min, laboratory analyser | measured maximal lactate steady state |
-| [Biosen and Lactate Scout](https://doi.org/10.6084/m9.figshare.28263428), 2025 (CC BY 4.0) | 15 | 125 moments with double samples | the error of the meters |
+| [Biosen and Lactate Scout](https://doi.org/10.6084/m9.figshare.28263428), 2025 (CC BY 4.0) | 15 | 125 moments with double samples | the error of the samples |
 
 Numbers in brackets are 90% ranges, made by drawing the athletes again at random.
 
@@ -184,12 +194,12 @@ Numbers in brackets are 90% ranges, made by drawing the athletes again at random
 - `compare` rarely calls an unchanged athlete changed: 15 of 272 comparisons, 6%.
 - With stages of 4 to 10 minutes, Modified Dmax is on average within 5% of the measured steady state.
 - A better grade means a steadier answer.
+- The 90% range holds the true value about nine times in ten, after the assumed error was raised because of this check.
 
 **What does not hold, or only partly**
 
-- The range on a single test is *not* the range for the athlete. The next test lands outside it about half the time.
-- The error we assume for the meters is probably too small. In real tests the 90% ranges cover the sampling error
-  perhaps 8 to 9 times in 10, not 9 or more.
+- The range on a single test is *not* the range for the athlete. The next test lands outside it almost half the time.
+- In the largest set the range still falls a little short: 88% for LT1 and 85% for LT2.
 - Modified Dmax lies 7 to 8% *above* the power held in a 45-min time trial, also with 5-min stages.
 - Baseline + 0.5 can come out far too high for a first threshold. In two of the three sets it was within 2% of the steady
   state or the 45-min power, and there it is no ceiling for easy training.
@@ -261,45 +271,73 @@ The sd of one test, in percent, for pairs where the app gave an answer:
 
 | | Seen between two tests | Sampling error alone, as the app computes it | Second test inside the first range |
 |---|---|---|---|
-| Baseline + 0.5, Heuberger | 7.9 | 5.4 (median 3.4) | 41% |
-| Modified Dmax, Heuberger | 4.2 | 3.0 (median 2.4) | 55% |
-| Baseline + 0.5, Pallarés | 7.7 | 11.1 (median 6.3) | 50% |
-| Modified Dmax, Pallarés | 6.8 | 5.4 (median 4.8) | 57% |
+| Baseline + 0.5, Heuberger | 7.9 | 6.1 (median 4.3) | 47% |
+| Modified Dmax, Heuberger | 4.2 | 3.2 (median 2.8) | 60% |
+| Baseline + 0.5, Pallarés | 7.7 | 12.7 (median 8.3) | 64% |
+| Modified Dmax, Pallarés | 6.8 | 6.0 (median 5.4) | 71% |
 
 If the samples were the only error, the last column would say about 75%. The rest is the athlete's day and the test
 itself. This is why `compare` uses the larger of the two errors, and why the range must not be read as "next time you
-will be in here". Half of the ranges were narrower than ±4.1% for LT1 and ±3.7% for LT2 in Heuberger, and than ±8.2% and
-±6.7% in Pallarés.
+will be in here".
 
 The grades sort the tests as they should (sd of one test, by the worse grade of the two):
 
 | | Firm | Fair | Shaky |
 |---|---|---|---|
-| Baseline + 0.5 | too few (3 pairs) | 4.8% | 10.2% |
-| Modified Dmax | 2.8% | 4.1% | 5.8% |
+| Baseline + 0.5 | no pairs | 3.9% | 9.5% |
+| Modified Dmax | 2.5% | 4.0% | 5.8% |
 
-### The error of the meters
+### The error of the samples
 
-Real samples lie further from a smooth curve than our made-up ones. The median scatter, as a multiple of the error we
-assume, with made-up tests as the scale:
+Real samples lie further from a smooth curve than the error of the meters explains. The median scatter in 292 real tests, as
+a multiple of the error we assume now, with made-up tests as the scale:
 
-| | Real tests | Made up, true error 1 × | 1.5 × | 2 × |
+| | Real tests | Made up, true error 0.7 × | 1 × | 1.3 × |
 |---|---|---|---|---|
-| Hand-held | 1.59 (Heuberger), 1.16 (Pallarés) | 0.94 | 1.34 | 1.74 |
-| Laboratory | 1.82 (Jamnick) | 1.21 | 1.59 | 1.95 |
+| Hand-held | 1.06 (Heuberger), 0.77 (Pallarés) | 0.64 | 0.89 | 1.14 |
+| Laboratory | 0.91 (Jamnick) | 0.75 | 0.98 | 1.19 |
 
-That looks like a true error of 1.3 to 1.8 times the assumed one. Some of it can be that real curves have another shape
-than ours, and this cannot be told apart. Double samples point the same way. Two hand-held readings from the same finger
-differed by a typical 0.21 mmol/L (sd of one reading) at 2 to 4 mmol/L, where we assume 0.17, and now and then by far
-more. Samples from two fingers in a laboratory analyser gave 0.16, where we assume 0.07, which is the error of the
-analyser alone. The file has no legend, so which column is which finger is our reading of it.
+Read on that scale, the true error is about 1.2 times the assumed one in Heuberger and 0.9 in the two others. Against the
+earlier values, which the new ones exceed by 1.5 and 2 times, it was 1.3 to 1.8. Some of the scatter can be that real curves
+have another shape than ours, and this cannot be told apart.
 
-In the simulation a true error 1.3 times the assumed one leaves 85% (LT1) and 89% (LT2) inside the hand-held range, and
-2 times leaves 81% of both. With a laboratory analyser, 2 times leaves 79% and 92%. It is not worse because the app
-already widens the range when the samples of a test scatter.
+Double samples from two fingers fit the new values. Sd of one reading in mmol/L, typical / with every reading counted:
 
-**The assumed errors have not been changed.** With 0.15 and 7.5% for hand-held meters, the typical range in Heuberger would
-grow from ±4.1 to ±5.1% for LT1 and from ±3.7 to ±4.2% for LT2, and `compare` would call just as many athletes changed.
+| Lactate | Hand-held | Assumed | Laboratory | Assumed |
+|---|---|---|---|---|
+| below 2 | 0.10 / 0.24 | 0.18 | 0.09 / 0.10 | 0.10 |
+| 2 to 4 | 0.21 / 0.41 | 0.26 | 0.16 / 0.23 | 0.14 |
+| 4 to 8 | 0.42 / 0.37 | 0.46 | 0.21 / 0.26 | 0.25 |
+| above 8 | 0.52 / 0.91 | 0.71 | 0.18 / 0.43 | 0.38 |
+
+"Typical" comes from the median difference, so that a single bad strip does not count. The file has no legend, so which
+column is which finger is our reading of it.
+
+### Does the range hold on real tests?
+
+A real test has no known answer, so this cannot be read off directly. Instead we take the best smooth curve of each real
+test as the truth, make the test again around it with the scatter that the real samples of the same study had, the wild ones
+included, and count how often the range holds the threshold of that curve. It should be 90%.
+
+| | Baseline + 0.5, before | now | Modified Dmax, before | now |
+|---|---|---|---|---|
+| Heuberger, hand-held | 83% | **88%** | 83% | **85%** |
+| Pallarés, hand-held | 87% | **93%** | 94% | **96%** |
+| Jamnick, laboratory | 84% | **92%** | 92% | **96%** |
+
+About nine in ten, then, but not exactly: a little short in Heuberger, where some samples are wildly off, and a little more
+than promised for Modified Dmax in the two others. Each figure is uncertain by a few percent. The assumed error was chosen
+from these same tests, so this is no independent proof.
+
+The price is wider ranges and lower grades on the real tests:
+
+| | Typical range LT1, before | now | LT2, before | now | Shaky LT1, before | now | Shaky LT2, before | now |
+|---|---|---|---|---|---|---|---|---|
+| Heuberger | ±4.1% | ±5.1% | ±3.7% | ±4.2% | 27% | 34% | 17% | 17% |
+| Pallarés | ±8.2% | ±11.4% | ±6.7% | ±8.1% | 54% | 64% | 25% | 29% |
+| Jamnick | ±2.9% | ±3.8% | ±3.1% | ±4.4% | 6% | 6% | 53% | 53% |
+
+`compare` calls just as many athletes changed as before.
 
 ### Stopped early, or just low lactate?
 
@@ -326,8 +364,7 @@ Download the four files to a folder outside the repository and run
 node packages/core/scripts/validate.ts <folder>
 ```
 
-It takes less than half a minute and prints every number above, and the other 14 methods. The coverage numbers come from
-`simulate.ts coverage handheld 1.3`, `handheld 2` and `laboratory 2`.
+It takes about a minute and prints every number above, and the other 14 methods.
 
 ## Zones
 

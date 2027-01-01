@@ -6,7 +6,7 @@ account, and never sends your test anywhere.
 
 **Open it: [laktat.hojfrekvens.xyz](https://laktat.hojfrekvens.xyz)**
 
-![A made-up cycling test. LT1 is 218 W, likely 194 to 230 W. LT2 is 269 W, likely 260 to 282 W. The curve shows each threshold as a band.](docs/images/test.png)
+![A made-up cycling test. LT1 is 218 W, likely 158 to 235 W, and marked as shaky. LT2 is 269 W, likely 256 to 282 W. The curve shows each threshold as a band.](docs/images/test.png)
 
 *The test in the picture is made up.*
 
@@ -57,13 +57,15 @@ Where the two give different numbers for the same test, [docs/methods.md](docs/m
 ## How far can you trust it?
 
 - All 16 methods match lactater's published results for its demo test within 0.5 W. That is a test in this repo.
-- In simulated tests with a known answer, the 90% ranges held it 90 to 96% of the time with the error we assume for a
-  hand-held meter. With a meter 60% worse than that, they held it 82 to 92% of the time.
+- In simulated tests with a known answer, the 90% ranges held it 89 to 95% of the time with the error we assume for a
+  hand-held meter. With an error 60% larger than that, they held it 79 to 93% of the time.
 - We ran it on published tests of 80 trained male cyclists. What held: two tests of one rider differed about as much as the
   app assumes, and it called a rider changed in 6% of the comparisons, where little should have changed.
 - **The range is for that one test, not for the athlete.** It covers the error of the samples, not good and bad days. The
-  next test landed outside it about half the time. Real samples also scatter more than we assume, so the ranges probably
-  hold the true value 8 to 9 times in 10, not 9 or more.
+  next test landed outside it almost half the time.
+- **Real samples scatter more than the meters alone explain**, so we have raised the error we assume. With the scatter of the
+  real tests the 90% ranges now hold the true value 85 to 96% of the time. The price is wider ranges: with a hand-held meter
+  LT1 is often called shaky.
 - **LT2 is not the power you can hold for an hour.** With stages of 4 to 10 minutes it was on average within 5% of the
   measured maximal lactate steady state (17 riders), but 7 to 8% above the power of a 45-minute time trial. With shorter
   stages it came out 8 to 20% above the steady state. One rider can be 20 W off the average.

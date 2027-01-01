@@ -94,7 +94,8 @@ A step test has 5 to 9 samples and the cubic uses 4 of its degrees of freedom. T
 therefore a very poor estimate of the error: with 5 stages, one lucky fit gives a falsely narrow interval.
 
 **Call:** start from what is known about the meter, and let the scatter of the test raise or lower it. The error
-of hand-held meters comes from Mentzoni et al. (2024) and Bonaventura et al. (2015). The test is then re-sampled
+of hand-held meters comes from Mentzoni et al. (2024) and Bonaventura et al. (2015), raised after a check against
+real tests ([methods.md](methods.md#the-error-of-the-samples)). The test is then re-sampled
 several hundred times with that error, every method is run again, and the middle 90% is shown.
 
 **Call:** one level, 90%, everywhere in the app.
