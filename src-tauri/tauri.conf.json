@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Lactate Studio",
+  "productName": "LactateLab",
   "version": "0.1.0",
   "identifier": "com.lactatestudio.app",
   "build": {
@@ -12,10 +12,10 @@
   "app": {
     "windows": [
       {
-        "title": "Lactate Studio",
+        "title": "LactateLab",
         "width": 1280,
         "height": 820,
-        "minWidth": 960,
+        "minWidth": 380,
         "minHeight": 640,
         "resizable": true,
         "fullscreen": false,

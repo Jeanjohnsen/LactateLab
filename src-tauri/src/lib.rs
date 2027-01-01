@@ -29,10 +29,11 @@ fn read_text(path: String) -> Result<String, String> {
 }
 
 fn migrations() -> Vec<Migration> {
-    vec![Migration {
-        version: 1,
-        description: "create athlete and test tables",
-        sql: r#"
+    vec![
+        Migration {
+            version: 1,
+            description: "create athlete and test tables",
+            sql: r#"
             CREATE TABLE IF NOT EXISTS athlete (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 name          TEXT NOT NULL,
@@ -55,8 +56,20 @@ fn migrations() -> Vec<Migration> {
                 created_at     TEXT NOT NULL DEFAULT (datetime('now'))
             );
         "#,
-        kind: MigrationKind::Up,
-    }]
+            kind: MigrationKind::Up,
+        },
+        // The whole test as the app knows it, so that protocol, meter, methods and notes survive.
+        // Rows from before this have neither column filled and are read from stages_json.
+        Migration {
+            version: 2,
+            description: "keep the whole session",
+            sql: r#"
+                ALTER TABLE test ADD COLUMN session_json TEXT;
+                ALTER TABLE test ADD COLUMN uid TEXT;
+            "#,
+            kind: MigrationKind::Up,
+        },
+    ]
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
