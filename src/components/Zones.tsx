@@ -1,14 +1,14 @@
 import type { Sport, Zone, ZoneModel } from 'lactatelab'
 import { zoneModels } from 'lactatelab'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { isPace, unitName, value, type Units } from '@/lib/format'
 import { zoneStep } from '@/lib/chart'
 import { Field } from './ui'
 
-const limits = (from: number | null, to: number | null, show: (v: number) => string, unit: string, pace = false) =>
-  from === null ? t.zones[pace ? 'slower' : 'below'](`${show(to!)} ${unit}`)
-    : to === null ? t.zones[pace ? 'faster' : 'above'](`${show(from)} ${unit}`)
-      : `${t.zones.between(show(from), show(to))} ${unit}`
+const limits = (from: number | null, to: number | null, show: (v: number) => string, withUnit: (v: string) => string, pace = false) =>
+  from === null ? t.zones[pace ? 'slower' : 'below'](withUnit(show(to!)))
+    : to === null ? t.zones[pace ? 'faster' : 'above'](withUnit(show(from)))
+      : withUnit(t.zones.between(show(from), show(to)))
 
 export function ZoneTable({ zones, model, units }: { zones: Zone[]; model: ZoneModel; units: Units }) {
   const names = t.zoneNames[model].zones
@@ -35,8 +35,8 @@ export function ZoneTable({ zones, model, units }: { zones: Zone[]; model: ZoneM
                   <span><span className="font-medium">{name}</span><span className={`block text-sm text-ink-2 ${zones.length > 5 ? 'print:ml-2 print:inline' : ''}`}>{feel}</span></span>
                 </span>
               </td>
-              <td className="sm:whitespace-nowrap">{limits(z.from, z.to, (v) => value(v, units), unitName(units), isPace(units))}</td>
-              {withHr && <td className="sm:whitespace-nowrap">{hrKnown && limits(z.heartRateFrom, z.heartRateTo, (v) => String(Math.round(v)), t.units.bpm)}</td>}
+              <td className="sm:whitespace-nowrap">{limits(z.from, z.to, (v) => value(v, units), (v) => `${v} ${unitName(units)}`, isPace(units))}</td>
+              {withHr && <td className="sm:whitespace-nowrap">{hrKnown && limits(z.heartRateFrom, z.heartRateTo, (v) => String(Math.round(v)), t.zones.hrLimit)}</td>}
             </tr>
           )
         })}

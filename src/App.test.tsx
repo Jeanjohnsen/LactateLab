@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { analyse, METERS } from 'lactatelab'
 import App from './App'
+import { toCsv } from './lib/backup'
 import { exampleCycling } from './state/examples'
 import { toStepTest, useStore } from './state/session'
 
@@ -11,7 +12,7 @@ const region = (name: RegExp) => screen.getByRole('region', { name })
 beforeEach(() => {
   localStorage.clear()
   location.hash = ''
-  useStore.setState({ session: exampleCycling(), replaced: null })
+  useStore.setState({ session: exampleCycling(), replaced: null, prefs: { ...useStore.getState().prefs, language: 'en' } })
 })
 
 describe('the app', () => {
@@ -53,5 +54,35 @@ describe('the app', () => {
     expect(screen.getByLabelText('Stage 4, lactate')).toHaveValue('4.1')
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(screen.getByLabelText('Stage 4, lactate')).toHaveValue('1.7')
+  })
+
+  it('changes language on the spot, remembers it, and keeps what was typed', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Enter my own' }))
+    await user.type(screen.getByLabelText('Stage 1, lactate'), '1.3')
+    await user.click(screen.getByRole('button', { name: 'Dansk' }))
+    expect(screen.getByRole('link', { name: 'Sammenlign' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Compare' })).not.toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('da')
+    expect(JSON.parse(localStorage.getItem('lactatelab.prefs')!)).toMatchObject({ language: 'da' })
+    expect(screen.getByLabelText('Trin 1, laktat')).toHaveValue('1,3')
+
+    await user.type(screen.getByLabelText('Trin 2, laktat'), '1,4')
+    await user.type(screen.getByLabelText('Trin 3, laktat'), '1.7')
+    await user.tab()
+    expect(screen.getByLabelText('Trin 3, laktat')).toHaveValue('1,7')
+    expect(useStore.getState().session.rows.slice(0, 3).map((r) => r.lactate)).toEqual([1.3, 1.4, 1.7])
+    expect(toCsv(useStore.getState().session)).toContain('\n100,1.3,,\n')
+
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByLabelText('Stage 3, lactate')).toHaveValue('1.7')
+  })
+
+  it('calls the made-up athlete by a Danish name on screen, and the same as before in files', async () => {
+    useStore.setState({ prefs: { ...useStore.getState().prefs, language: 'da' } })
+    render(<App />)
+    expect(screen.getByLabelText('Atlet')).toHaveValue('Eksempelrytter')
+    expect(useStore.getState().session.athlete).toBe('Example rider')
   })
 })

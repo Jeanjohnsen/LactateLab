@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { Download, FolderOpen, Trash2, Upload } from 'lucide-react'
 import type { Notify } from '@/components/ui'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { fromBackup, toBackup } from '@/lib/backup'
-import { dateText, withUnit } from '@/lib/format'
+import { athleteName, dateText, withUnit } from '@/lib/format'
 import { byDate, library } from '@/lib/library'
 import { isDesktop, saveFile } from '@/lib/platform'
 import { analyseSession } from '@/lib/useAnalysis'
@@ -40,7 +40,7 @@ export function LibraryView({ tests, reload, notify }: Props) {
 
   const athletes = new Map<string, Session[]>()
   for (const s of [...(tests ?? [])].sort(byDate)) {
-    const name = s.athlete.trim() || t.library.unnamed
+    const name = athleteName(s).trim() || t.library.unnamed
     athletes.set(name, [...(athletes.get(name) ?? []), s])
   }
 
@@ -78,7 +78,7 @@ export function LibraryView({ tests, reload, notify }: Props) {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{when}</p>
                     <p className="text-sm text-ink-2">
-                      {t.sport[s.sport]}, LT2 {lt2?.intensity && verdicts.lt2.grade !== 'none' ? withUnit(lt2.intensity, units) : t.grade.none.toLowerCase()}
+                      {t.sport[s.sport]}, {t.level.LT2.short} {lt2?.intensity && verdicts.lt2.grade !== 'none' ? withUnit(lt2.intensity, units) : t.grade.none.toLowerCase()}
                     </p>
                   </div>
                   <button type="button" className="button" aria-label={t.library.openLabel(name, when)}

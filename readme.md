@@ -21,6 +21,8 @@ account, and never sends your test anywhere.
 - **Compare two tests.** Says whether a change is larger than two tests of an unchanged athlete can differ.
 - **A report for the athlete.** Two printed pages in plain language.
 - **A library on your own device**, with backup to a file.
+- **English and Danish.** It starts in Danish in a Danish browser. The button at the top right changes the language, also
+  of the report.
 
 <img src="docs/images/test-day.png" width="300" alt="Test day on a phone: the clock, the samples so far, and a large keypad">
 
@@ -130,7 +132,7 @@ npm run test:e2e:desktop            # optional, needs the setup described in wdi
 |---|---|
 | `packages/core` | The calculations and their tests |
 | `src/views`, `src/components` | The screens |
-| `src/i18n/en.ts` | Every text in the app. A new language is a copy of this file |
+| `src/i18n` | Every text in the app, one file per language. A new one is a copy of `da.ts`, listed in `index.ts` |
 | `src/lib/library.ts` | Saved tests: IndexedDB in the browser, SQLite on the desktop |
 | `vite-web.ts` | The offline worker, and the policy that keeps the page from contacting other servers |
 | `src-tauri` | The desktop shell |

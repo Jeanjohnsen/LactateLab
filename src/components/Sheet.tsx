@@ -1,10 +1,10 @@
 import { useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { ClipboardPaste, Download, Plus, X } from 'lucide-react'
 import { parseTable, type ParsedTable, type RunningUnit, type Sport } from 'lactatelab'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { toCsv } from '@/lib/backup'
 import { saveFile } from '@/lib/platform'
-import { editable, parse, unitName, type Units } from '@/lib/format'
+import { athleteName, editable, mmol, number, parse, unitName, type Units } from '@/lib/format'
 import { emptyRow, newId, newSession, useStore, type Meter, type Row } from '@/state/session'
 import { Choice, Dialog, Field, NumberField, type Notify } from './ui'
 
@@ -78,7 +78,7 @@ export function Sheet({ units, notify }: { units: Units; notify: Notify }) {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Field label={t.sheet.athlete}>
           {(id) => (
-            <input id={id} className="field" value={session.athlete} placeholder={t.sheet.athletePlaceholder} autoComplete="off"
+            <input id={id} className="field" value={athleteName(session)} placeholder={t.sheet.athletePlaceholder} autoComplete="off"
               onChange={(e) => patch({ athlete: e.target.value })} />
           )}
         </Field>
@@ -106,7 +106,7 @@ export function Sheet({ units, notify }: { units: Units; notify: Notify }) {
         </div>
         <div className={`grid items-center gap-x-2 border-t border-line py-1.5 ${showRpe ? 'grid-cols-[1fr_1fr_1fr_3.25rem_2rem]' : 'grid-cols-[1fr_1fr_1fr_2rem]'}`}>
           <span className="pl-2.5">{t.sheet.rest}</span>
-          <NumberField label={t.sheet.restLabel} hideLabel column="lactate" value={session.restLactate} show={(v) => v.toFixed(1)}
+          <NumberField label={t.sheet.restLabel} hideLabel column="lactate" value={session.restLactate} show={mmol}
             onChange={(restLactate) => patch({ restLactate })} onEnter={down} />
         </div>
         {session.rows.map((row, i) => (
@@ -115,7 +115,7 @@ export function Sheet({ units, notify }: { units: Units; notify: Notify }) {
               <NumberField label={t.sheet.cell(i + 1, effort)} hideLabel column="intensity" value={row.intensity}
                 show={(v) => editable(v, units)} read={(s) => parse(s, units)} onChange={(intensity) => setRow(i, { intensity })} onEnter={down} />
               <NumberField label={t.sheet.cell(i + 1, t.sheet.lactate)} hideLabel column="lactate" value={row.lactate} className="font-medium"
-                show={(v) => (Number.isInteger(v * 10) ? v.toFixed(1) : String(v))} onChange={(lactate) => setRow(i, { lactate })} onEnter={down} />
+                show={(v) => (Number.isInteger(v * 10) ? mmol(v) : number(v))} onChange={(lactate) => setRow(i, { lactate })} onEnter={down} />
               <NumberField label={t.sheet.cell(i + 1, t.sheet.heartRate)} hideLabel column="heartRate" value={row.heartRate}
                 onChange={(heartRate) => setRow(i, { heartRate })} onEnter={down} />
               {showRpe && (

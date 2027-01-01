@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Analysis, Level, Threshold, Zone } from 'lactatelab'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { mmol, unitName, withUnit, type Units } from '@/lib/format'
 import { lactateTicks, levelColor, line, sampleCurve, scale, useWidth, zoneStep } from '@/lib/chart'
 import { StageTicks } from './StageTicks'

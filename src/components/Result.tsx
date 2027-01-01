@@ -1,7 +1,7 @@
 import { Printer } from 'lucide-react'
 import { METHOD_IDS, METHODS, type Analysis, type Level, type MethodId } from 'lactatelab'
-import { en as t } from '@/i18n'
-import { percent, range, unitName, value, withUnit, type Units } from '@/lib/format'
+import { t } from '@/i18n'
+import { methodName, mmol, number, percent, range, unitName, value, withUnit, type Units } from '@/lib/format'
 import { useStore } from '@/state/session'
 import { GradeMark, LevelKey } from './ui'
 
@@ -36,9 +36,9 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
                   <p className="mt-0.5 text-ink-2">
                     {[
                       th.heartRate !== null && t.result.hr(th.heartRate),
-                      session.massKg && units.sport !== 'running' && `${(th.intensity! / session.massKg).toFixed(1)} ${t.units.wattsPerKg}`,
-                      th.lactate !== null && `${th.lactate.toFixed(1)} ${t.units.mmol}`,
-                    ].filter(Boolean).join(', ')}
+                      session.massKg && units.sport !== 'running' && `${number(th.intensity! / session.massKg, 1)} ${t.units.wattsPerKg}`,
+                      th.lactate !== null && `${mmol(th.lactate)} ${t.units.mmol}`,
+                    ].filter(Boolean).join(t.listSeparator)}
                   </p>
                 </>
               ) : null}
@@ -56,7 +56,7 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
               <label className="mt-3 block text-sm text-ink-2">
                 {t.methods.method}
                 <select className="field mt-1" value={th.method} onChange={(e) => choose(e.target.value as MethodId)}>
-                  {METHOD_IDS.filter((id) => METHODS[id].level === level).map((id) => <option key={id} value={id}>{METHODS[id].name}</option>)}
+                  {METHOD_IDS.filter((id) => METHODS[id].level === level).map((id) => <option key={id} value={id}>{methodName(id)}</option>)}
                 </select>
               </label>
             </section>

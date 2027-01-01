@@ -1,15 +1,16 @@
 import { expect, type Page } from '@playwright/test'
+import { en, type Texts } from '../src/i18n/en'
 
-/** Starts an empty test and types one column pair: effort and lactate, and heart rate when given. */
-export async function enter(page: Page, sport: 'Cycling' | 'Running', effort: string, rows: [string, number, number?][]) {
-  await page.getByRole('button', { name: 'Enter my own' }).click()
+/** Starts an empty test and types it in: effort and lactate, and heart rate when given. Sport and effort as the language calls them. */
+export async function enter(page: Page, sport: string, effort: string, rows: [string, number, number?][], t: Texts = en) {
+  await page.getByRole('button', { name: t.example.start }).click()
   await page.getByText(sport, { exact: true }).click()
   for (const [i, [at, lactate, heartRate]] of rows.entries()) {
-    const cell = (what: string) => page.getByLabel(`Stage ${i + 1}, ${what}`, { exact: true })
-    if (!(await cell(effort).isVisible())) await page.getByRole('button', { name: 'Add stage' }).click()
+    const cell = (what: string) => page.getByLabel(t.sheet.cell(i + 1, what), { exact: true })
+    if (!(await cell(effort).isVisible())) await page.getByRole('button', { name: t.sheet.add }).click()
     await cell(effort).fill(at)
-    await cell('lactate').fill(String(lactate))
-    if (heartRate) await cell('heart rate').fill(String(heartRate))
+    await cell(t.sheet.lactate).fill(String(lactate).replace('.', t.decimalMark))
+    if (heartRate) await cell(t.sheet.heartRate).fill(String(heartRate))
   }
   await page.keyboard.press('Tab')
 }

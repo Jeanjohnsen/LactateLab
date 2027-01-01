@@ -141,7 +141,7 @@ is due always comes before heart rate in the entry field.
 ### The package
 
 **Call:** the core moves to `packages/core`, without dependencies and without text in any language. It returns codes,
-the app turns them into sentences. All texts live in `src/i18n/en.ts`.
+the app turns them into sentences. All texts live in `src/i18n`, one file per language.
 
 ### The name
 

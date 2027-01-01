@@ -4,8 +4,8 @@ import { METHODS, zones as zonesOf, type Analysis, type Threshold, type Verdict 
 import { Changes } from '@/components/Changes'
 import { Figure } from '@/components/Figure'
 import { ZoneTable } from '@/components/Zones'
-import { en as t } from '@/i18n'
-import { dateText, editable, percent, range, shortSource, unitName, withUnit, type Units } from '@/lib/format'
+import { t } from '@/i18n'
+import { athleteName, dateText, editable, methodName, mmol, number, percent, range, shortSource, unitName, withUnit, type Units } from '@/lib/format'
 import { earlierTest } from '@/lib/library'
 import { usePair } from '@/lib/useComparison'
 import { useStore, type Session } from '@/state/session'
@@ -37,7 +37,7 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
       </div>
       <article className="mx-auto max-w-[210mm] bg-paper px-5 py-8 sm:px-[15mm] print:max-w-none print:p-0 print:text-[10.5pt]">
         <header className="flex flex-wrap items-baseline justify-between gap-x-6 border-b-2 border-ink pb-3">
-          <h1 className="text-3xl print:text-[20pt]">{session.athlete.trim() || t.report.title}</h1>
+          <h1 className="text-3xl print:text-[20pt]">{athleteName(session).trim() || t.report.title}</h1>
           <p className="text-ink-2">{t.sport[session.sport]}, {dateText(session.date)}</p>
           {session.example && <p className="w-full font-medium text-alert">{t.example.tag}</p>}
         </header>
@@ -96,11 +96,11 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
               </tr>
             </thead>
             <tbody>
-              {baseline?.source === 'rest' && <tr><td>{t.sheet.rest}</td><td>{baseline.value.toFixed(1)}</td>{hasHr && <td />}{hasRpe && <td />}</tr>}
+              {baseline?.source === 'rest' && <tr><td>{t.sheet.rest}</td><td>{mmol(baseline.value)}</td>{hasHr && <td />}{hasRpe && <td />}</tr>}
               {stages.map((s) => (
                 <tr key={s.intensity}>
-                  <td>{editable(s.intensity, units)}</td><td>{s.lactate.toFixed(1)}</td>
-                  {hasHr && <td>{s.heartRate}</td>}{hasRpe && <td>{s.rpe}</td>}
+                  <td>{editable(s.intensity, units)}</td><td>{mmol(s.lactate)}</td>
+                  {hasHr && <td>{s.heartRate !== undefined && number(s.heartRate)}</td>}{hasRpe && <td>{s.rpe !== undefined && number(s.rpe)}</td>}
                 </tr>
               ))}
             </tbody>
@@ -110,7 +110,7 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
 
         <Part title={t.report.how}>
           <p>{t.report.protocol(session.stageMinutes, t.sheet.meters[session.meter])}</p>
-          {pairs.map(([th]) => <p key={th.level}>{t.report.methodLine(th.level, METHODS[th.method].name, shortSource(METHODS[th.method].reference.text))}</p>)}
+          {pairs.map(([th]) => <p key={th.level}>{t.report.methodLine(th.level, methodName(th.method), shortSource(METHODS[th.method].reference.text))}</p>)}
         </Part>
         <footer className="mt-6 border-t border-line pt-3 text-sm text-ink-2 print:text-[9pt]">
           <p>{t.report.medical}</p>
