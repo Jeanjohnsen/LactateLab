@@ -57,8 +57,17 @@ Where the two give different numbers for the same test, [docs/methods.md](docs/m
 - All 16 methods match lactater's published results for its demo test within 0.5 W. That is a test in this repo.
 - In simulated tests with a known answer, the 90% ranges held it 90 to 96% of the time with the error we assume for a
   hand-held meter. With a meter 60% worse than that, they held it 82 to 92% of the time.
-- **It has not been checked against athletes measured in a laboratory.** The ranges cover the error of the samples. They
-  do not cover good and bad days, and they do not say that the chosen method is the right one for you.
+- We ran it on published tests of 80 trained male cyclists. What held: two tests of one rider differed about as much as the
+  app assumes, and it called a rider changed in 6% of the comparisons, where little should have changed.
+- **The range is for that one test, not for the athlete.** It covers the error of the samples, not good and bad days. The
+  next test landed outside it about half the time. Real samples also scatter more than we assume, so the ranges probably
+  hold the true value 8 to 9 times in 10, not 9 or more.
+- **LT2 is not the power you can hold for an hour.** With stages of 4 to 10 minutes it was on average within 5% of the
+  measured maximal lactate steady state (17 riders), but 7 to 8% above the power of a 45-minute time trial. With shorter
+  stages it came out 8 to 20% above the steady state. One rider can be 20 W off the average.
+- **LT1 can come out too high.** In tests with one-minute stages it averaged 244 W, where the study measured the first
+  threshold in the breath at 200 W. With longer stages it has not been checked against a measured first threshold.
+- **It has not been checked** for women, runners, rowers or beginners.
 - The defaults are LT1 = Baseline + 0.5 mmol/L and LT2 = Modified Dmax. The evidence for and against them is in
   [docs/methods.md](docs/methods.md).
 
@@ -125,7 +134,7 @@ npm run test:e2e:desktop            # optional, needs the setup described in wdi
 | `src/lib/library.ts` | Saved tests: IndexedDB in the browser, SQLite on the desktop |
 | `vite-web.ts` | The offline worker, and the policy that keeps the page from contacting other servers |
 | `src-tauri` | The desktop shell |
-| `docs/methods.md` | Every method with its source, the error model, the simulations |
+| `docs/methods.md` | Every method with its source, the error model, the simulations, the check against real athletes |
 | `docs/design-web-first.md` | Why it is built this way |
 
 ## Licence
