@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# A newer run stops the older one on the same branch. Otherwise two quick merges can race, and the older site can win.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     # Playwright 1.60 cannot install its browser on Ubuntu 26.04, which ubuntu-latest now is.
@@ -42,8 +47,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
-    concurrency:
-      group: pages
     steps:
       - id: publish
         uses: actions/deploy-pages@v5
