@@ -16,7 +16,7 @@
     "jsx": "react-jsx",
 
     /* Path alias */
-    "paths": { "@/*": ["./src/*"] },
+    "paths": { "@/*": ["./src/*"], "lactatelab": ["./packages/core/src/index.ts"] },
 
     /* Linting */
     "noUnusedLocals": true,

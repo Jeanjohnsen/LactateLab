@@ -6,10 +6,19 @@ import { cleanup } from '@testing-library/react'
 // so Testing Library's auto-cleanup isn't registered).
 afterEach(() => cleanup())
 
-// Recharts' ResponsiveContainer needs ResizeObserver, which jsdom lacks.
-class ResizeObserverStub {
-  observe(): void {}
-  unobserve(): void {}
-  disconnect(): void {}
+// What jsdom lacks and the app uses. Tests that ask for the node environment have neither.
+if (typeof window !== 'undefined') {
+  class ResizeObserverStub {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  }
+  globalThis.ResizeObserver = ResizeObserverStub
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false
+  }
+  window.scrollTo = () => undefined
 }
-globalThis.ResizeObserver = ResizeObserverStub as unknown as typeof globalThis.ResizeObserver
