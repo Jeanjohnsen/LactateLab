@@ -10,6 +10,7 @@
  */
 import { analyse, METERS, METHOD_IDS, METHODS, meterSd, type MethodId, type StepTest } from '../src/index.ts'
 import { normals, random } from '../src/noise.ts'
+import { athlete, type Athlete } from './made-up.ts'
 
 declare const process: { argv: string[] }
 
@@ -17,34 +18,7 @@ const [part = 'coverage', meterName = 'handheld', scale = '1'] = process.argv.sl
 const meter = METERS[meterName as keyof typeof METERS]
 const next = random(2027)
 const z = normals(next)
-const between = (a: number, b: number) => a + (b - a) * next()
 const round = (v: number) => Math.max(0.1, Math.round(v * 10) / 10)
-
-interface Athlete {
-  rest: number
-  x: number[]
-  lactate: (x: number) => number
-}
-
-/** Rest 0.7 to 1.4, peak 7 to 13 mmol/L, 6 to 9 stages. Half the curves are exponential, half a power; none a cubic. */
-function athlete(): Athlete {
-  const rest = between(0.7, 1.4)
-  const top = between(7, 13)
-  const bend = between(3.2, 6.5)
-  const drift = between(0, 0.6)
-  const first = between(70, 140)
-  const last = between(250, 400)
-  const n = Math.floor(between(6, 10))
-  const x = Array.from({ length: n }, (_, i) => Math.round(first + ((last - first) * i) / (n - 1)))
-  const power = between(2.5, 5)
-  const exponential = next() < 0.5
-  const lactate = (v: number) => {
-    const t = Math.max(0, (v - first) / (last - first))
-    const shape = exponential ? Math.expm1(bend * t) / Math.expm1(bend) : t ** power
-    return rest + drift * t + (top - rest - drift) * shape
-  }
-  return { rest, x, lactate }
-}
 
 /** Meters show one decimal, so the sample is rounded as well. */
 function sample(a: Athlete, noise: number, x = a.x): StepTest {
@@ -61,7 +35,7 @@ if (part === 'coverage') {
   const rows = new Map(METHOD_IDS.map((id) => [id, { inside: 0, n: 0, none: 0, half: [] as number[], error: [] as number[] }]))
   const grades: Record<string, number> = {}
   for (let i = 0; i < tests; i++) {
-    const a = athlete()
+    const a = athlete(next)
     const truth = new Map(analyse(sample(a, 0), { uncertainty: false }).thresholds.map((t) => [t.method, t.intensity]))
     const got = analyse(sample(a, Number(scale)), { meter, replicates: 200, seed: i })
     for (const key of ['lt1', 'lt2'] as const) {
@@ -100,7 +74,7 @@ if (part === 'checks') {
   const added = [0.5, 1, 1.5]
   const caught = added.map(() => 0)
   for (let i = 0; i < tests; i++) {
-    const a = athlete()
+    const a = athlete(next)
     const test = sample(a, 1)
     const got = analyse(test, { meter, replicates: 20 })
     for (const c of got.checks) seen[c.code] = (seen[c.code] ?? 0) + 1
@@ -133,7 +107,7 @@ if (part === 'stopping') {
   const ids = METHOD_IDS.filter((id) => METHODS[id].level === 'LT2')
   const moved = new Map(ids.map((id) => [id, peaks.map(() => [] as number[])]))
   for (let i = 0; i < tests; i++) {
-    const a = athlete()
+    const a = athlete(next)
     const step = (a.x[a.x.length - 1] - a.x[0]) / 24
     const fine = Array.from({ length: 25 }, (_, k) => a.x[0] + k * step)
     const full = analyse(sample(a, 0), { uncertainty: false })
