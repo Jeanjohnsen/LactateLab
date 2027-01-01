@@ -1,4 +1,6 @@
-import { KM_PER_MILE, METHODS, paceSeconds, parseNumber, parseRunning, runningText, type MethodId, type RunningUnit, type Sport } from 'lactatelab'
+import {
+  KM_PER_MILE, METHODS, paceSeconds, parseNumber, parseRunning, runningText, type Analysis, type Level, type MethodId, type RunningUnit, type Sport,
+} from 'lactatelab'
 import { t } from '@/i18n'
 import type { Say } from '@/i18n/en'
 
@@ -51,6 +53,12 @@ export const mmol = (v: number) => number(v, 1)
 
 /** What the sentences about a test need to write its numbers. */
 export const sayIn = (u: Units): Say => ({ at: (v) => withUnit(v, u), pct: (share) => percent(share), pace: isPace(u) })
+
+/** The warning that belongs right next to a threshold when the stages were so short that it came out too high. */
+export function shortStages(analysis: Analysis, level: Level): string | null {
+  const c = analysis.checks.find((c) => c.code === 'short-stages')
+  return c?.severity === 'warn' ? t.result.shortStages(c.minutes, level) : null
+}
 
 export const signed = (v: number, digits = 0) =>
   `${Number(v.toFixed(digits)) === 0 ? '' : v > 0 ? '+' : '\u2212'}${number(Math.abs(v), digits)}`

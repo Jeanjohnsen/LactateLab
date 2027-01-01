@@ -41,7 +41,7 @@ function reason(r: VerdictReason, s: Say, stages: { intensity: number }[]): stri
     case 'few-stages':
       return `Kun ${r.stages} trin. Gå efter 6 til 8.`
     case 'stopped-early':
-      return `Den sidste laktat var ${mmol(r.peak)}. Metoden kræver en test næsten til udmattelse og giver ellers et for lavt tal.`
+      return `Den højeste laktat var ${mmol(r.peak)}. Kunne atleten have fortsat, er tallet for lavt.`
     case 'started-high':
       return 'Laktaten var høj allerede fra start, så den første stigning er svær at se.'
     case 'early-dip':
@@ -66,7 +66,7 @@ function check(c: Check, s: Say): { title: string; text: string } {
     case 'stopped-early':
       return c.severity === 'stop'
         ? { title: `Testen stoppede ved ${mmol(c.peak)}`, text: 'Det er for tidligt til metoder, der bruger hele kurven. Fortsæt næste gang, til atleten ikke kan holde belastningen. Eller vælg en metode, der aflæser et fast niveau.' }
-        : { title: `Den højeste laktat var ${mmol(c.peak)}`, text: 'Atleten er måske stoppet for tidligt. Så giver Dmax-metoderne for lave tal.' }
+        : { title: `Den højeste laktat var ${mmol(c.peak)}`, text: 'Fortsatte atleten til udmattelse? Så er det nok bare atletens niveau: i et studie sluttede halvdelen af den slags tests mellem 4 og 6 mmol/L. Kunne atleten have fortsat, giver Dmax-metoderne for lave tal.' }
     case 'started-high':
       return { title: `Laktaten var ${mmol(c.first)} fra start`, text: 'Det kan komme af mad, nerver, hård opvarmning eller en hård dag forinden. Start lettere, eller tag den første prøve om.' }
     case 'early-dip':
@@ -83,8 +83,8 @@ function check(c: Check, s: Say): { title: string; text: string } {
       return { title: 'Ingen hvileprøve', text: 'Det første trin bruges som udgangspunkt i stedet. En prøve før opvarmningen gør LT1 mere præcis.' }
     case 'short-stages':
       return c.severity === 'warn'
-        ? { title: `Trin på ${minutes(c.minutes)} er korte`, text: 'Laktaten skal have tid til at nå ud i blodet. Begge tærskler bliver for høje. Brug mindst 3 minutter, helst 4.' }
-        : { title: `Trin på ${minutes(c.minutes)}`, text: 'Når trinnene er under 4 minutter, har Modificeret Dmax ligget cirka 30 watt over det, ryttere kunne holde i en time.' }
+        ? { title: 'Begge tærskler er nok for høje', text: `Med trin på ${minutes(c.minutes)} når laktaten ikke ud i blodet i tide. I et studie med trin på 1 minut lå LT1 på 244 watt i gennemsnit, mens rytternes åndedræt viste en første tærskel på 200 watt. Brug ikke LT1 som grænse på rolige dage. Brug trin på mindst 3 minutter, helst 4.` }
+        : { title: `Trin på ${minutes(c.minutes)}`, text: 'Med trin på 3 minutter har Modificeret Dmax ligget 20 til 30 watt over det, ryttere kunne holde i 30 til 60 minutter. LT1 bliver også lidt højere.' }
   }
 }
 
@@ -260,6 +260,7 @@ export const da: Texts = {
     hr: (bpm) => `puls ${Math.round(bpm)}`,
     lastStage: (without) => `Uden det sidste trin ville den være ${without}. Dmax-metoder afhænger altid af det sidste trin, så gå helt til grænsen hver gang.`,
     firm: 'Prøverne passer godt sammen. En god test.',
+    shortStages: (m, l) => `Med trin på ${minutes(m)} er ${l} nok for høj.${l === 'LT1' ? ' Hold dig et godt stykke under den på rolige dage.' : ''}`,
     easyTip: (v) => `Hold dig under ${v} på rolige dage. Det er den lave ende af spændet.`,
     report: 'Rapport til print',
     why: 'Hvorfor',

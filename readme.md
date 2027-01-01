@@ -70,7 +70,8 @@ Where the two give different numbers for the same test, [docs/methods.md](docs/m
   measured maximal lactate steady state (17 riders), but 7 to 8% above the power of a 45-minute time trial. With shorter
   stages it came out 8 to 20% above the steady state. One rider can be 20 W off the average.
 - **LT1 can come out too high.** In tests with one-minute stages it averaged 244 W, where the study measured the first
-  threshold in the breath at 200 W. With longer stages it has not been checked against a measured first threshold.
+  threshold in the breath at 200 W. The app warns about this when stages are under 3 minutes. With longer stages LT1 has not
+  been checked against a measured first threshold.
 - **It has not been checked** for women, runners, rowers or beginners.
 - The defaults are LT1 = Baseline + 0.5 mmol/L and LT2 = Modified Dmax. The evidence for and against them is in
   [docs/methods.md](docs/methods.md).

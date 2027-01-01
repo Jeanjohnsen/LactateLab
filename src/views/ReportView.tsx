@@ -5,7 +5,7 @@ import { Changes } from '@/components/Changes'
 import { Figure } from '@/components/Figure'
 import { ZoneTable } from '@/components/Zones'
 import { t } from '@/i18n'
-import { athleteName, dateText, editable, methodName, mmol, number, range, sayIn, shortSource, unitName, withUnit, type Units } from '@/lib/format'
+import { athleteName, dateText, editable, methodName, mmol, number, range, sayIn, shortSource, shortStages, unitName, withUnit, type Units } from '@/lib/format'
 import { earlierTest } from '@/lib/library'
 import { usePair } from '@/lib/useComparison'
 import { useStore, type Session } from '@/state/session'
@@ -47,7 +47,7 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
             {pairs.map(([th, v]) => {
               if (v.grade === 'none' || th.intensity === null) return <p key={th.level}>{t.report.none(th.level)} {v.reasons[0] && t.reason(v.reasons[0], say, stages)}</p>
               const hr = th.heartRate === null ? null : t.result.hr(th.heartRate)
-              return <p key={th.level}>{(th.level === 'LT1' ? t.report.lt1 : t.report.lt2)(withUnit(th.intensity, units), hr)}</p>
+              return <p key={th.level}>{(th.level === 'LT1' ? t.report.lt1 : t.report.lt2)(withUnit(th.intensity, units), hr)} {shortStages(analysis, th.level)}</p>
             })}
           </div>
         </Part>
