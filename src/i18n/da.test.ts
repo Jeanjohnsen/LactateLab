@@ -33,6 +33,7 @@ const CALLS: Record<string, unknown[][]> = {
   'sheet.decimal': [[26]],
   'paste.found': [[1, false, 0], [6, true, 1], [6, true, 2]],
   'result.hr': [[157.4]],
+  'result.shortStages': [[1, 'LT1'], [2.5, 'LT2']],
   'library.restored': [[1], [3]],
   'day.planText': [['<100>', 1], ['<100>', 2.5]],
   'day.more': [[1], [3]],

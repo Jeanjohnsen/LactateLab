@@ -1,7 +1,7 @@
 import { Printer } from 'lucide-react'
 import { METHOD_IDS, METHODS, type Analysis, type Level, type MethodId } from 'lactatelab'
 import { t } from '@/i18n'
-import { methodName, mmol, number, range, sayIn, unitName, value, withUnit, type Units } from '@/lib/format'
+import { methodName, mmol, number, range, sayIn, shortStages, unitName, value, withUnit, type Units } from '@/lib/format'
 import { useStore } from '@/state/session'
 import { GradeMark, LevelKey } from './ui'
 
@@ -23,6 +23,7 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
           const ok = verdict.grade !== 'none' && th.intensity !== null
           const choose = (id: MethodId) => patch({ [key]: id })
           const info = METHODS[th.method]
+          const tooHigh = ok ? shortStages(analysis, level) : null
           return (
             <section key={level} aria-label={t.level[level].name} data-level={level}>
               <h2 className="flex items-baseline gap-2 text-lg"><LevelKey level={level} />{t.level[level].name}</h2>
@@ -45,8 +46,9 @@ export function Result({ analysis, units }: { analysis: Analysis; units: Units }
               <div className="mt-3"><GradeMark grade={verdict.grade} /></div>
               <ul className="mt-1 space-y-1">
                 {verdict.reasons.map((r, i) => <li key={i}>{t.reason(r, say, analysis.stages)}</li>)}
-                {verdict.grade === 'firm' && <li>{t.result.firm}</li>}
-                {level === 'LT1' && verdict.grade === 'shaky' && th.interval && th.interval.low > analysis.stages[0].intensity * 1.02 && (
+                {tooHigh && <li className="font-medium">{tooHigh}</li>}
+                {verdict.grade === 'firm' && !tooHigh && <li>{t.result.firm}</li>}
+                {!tooHigh && level === 'LT1' && verdict.grade === 'shaky' && th.interval && th.interval.low > analysis.stages[0].intensity * 1.02 && (
                   <li>{t.result.easyTip(withUnit(th.interval.low, units))}</li>
                 )}
                 {ok && info.needsMaximal && th.influence?.withoutLast && (

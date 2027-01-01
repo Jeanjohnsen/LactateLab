@@ -44,6 +44,37 @@ describe('the app', () => {
     expect(within(region(/What to know/)).queryByText(/Nothing looks wrong/)).not.toBeInTheDocument()
   })
 
+  it('asks whether the athlete went on to exhaustion, instead of saying that they did not', () => {
+    const session = exampleCycling()
+    useStore.setState({ session: { ...session, rows: session.rows.slice(0, 6) } })
+    render(<App />)
+    const note = within(region(/What to know/))
+    expect(note.getByText('The highest lactate was 4.5 mmol/L')).toBeInTheDocument()
+    expect(note.getByText(/Did the athlete go on to exhaustion\?.*half of such tests.*If they could have gone on.*too low/)).toBeInTheDocument()
+    expect(within(region(/Second threshold/)).getByText(/The highest lactate was 4.5 mmol\/L. If the athlete could have gone on/)).toBeInTheDocument()
+  })
+
+  it('says next to the thresholds, and in the report, that short stages put them too high', () => {
+    useStore.setState({ session: { ...exampleCycling(), stageMinutes: 1 } })
+    const { unmount } = render(<App />)
+    const lt1 = within(region(/First threshold/))
+    expect(lt1.getByText('With 1-minute stages LT1 is probably too high. Keep easy days well below it.')).toBeInTheDocument()
+    expect(lt1.queryByText(/the low end of the range/)).not.toBeInTheDocument()
+    expect(within(region(/Second threshold/)).getByText('With 1-minute stages LT2 is probably too high.')).toBeInTheDocument()
+    expect(within(region(/What to know/)).getByText(/244 W.*200 W.*Do not use LT1 as the limit for easy days/)).toBeInTheDocument()
+    unmount()
+    location.hash = '#/report'
+    render(<App />)
+    expect(screen.getByText(/Your first threshold is at about.*Keep easy days well below it/)).toBeInTheDocument()
+  })
+
+  it('does not say so about stages of three minutes', () => {
+    useStore.setState({ session: { ...exampleCycling(), stageMinutes: 3 } })
+    render(<App />)
+    expect(screen.queryByText(/is probably too high/)).not.toBeInTheDocument()
+    expect(within(region(/What to know/)).getByText(/20 to 30 W above/)).toBeInTheDocument()
+  })
+
   it('reads a pasted table and can take it back', async () => {
     const user = userEvent.setup()
     render(<App />)

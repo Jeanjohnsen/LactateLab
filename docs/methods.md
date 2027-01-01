@@ -44,7 +44,8 @@ Checked against the numbers lactater 1.0 publishes for its demo data: all 16 met
 
 **LT1 = Baseline + 0.5.** It is what most people mean by "the first rise", and lactater's default too. It is also
 hard to measure, and the app says so: see the table below. It can also come out
-[too high for a first threshold](#against-what-the-athlete-could-hold), as it did with one-minute stages.
+[too high for a first threshold](#against-what-the-athlete-could-hold), as it did with one-minute stages. With stages under
+3 minutes the app says so next to LT1, on screen and in the report.
 
 Baseline + 1.0 is far steadier, but it is not the same thing. In two studies with 3-minute stages it landed near the power
 the riders could hold for 30 to 60 minutes
@@ -341,11 +342,11 @@ The price is wider ranges and lower grades on the real tests:
 
 ### Stopped early, or just low lactate?
 
-The app takes a peak below 6 mmol/L as a sign that the athlete stopped early. In Jamnick, where the tests were maximal, 35
+The app lowers the grade of the Dmax methods when the peak is below 6 mmol/L, because the athlete may have stopped early. In Jamnick, where the tests were maximal, 35
 of 68 ended at 4 to 6 mmol/L and 5 below 4, most often with long stages. The former missed the steady state by about as
 much as the others (4-min stages: +2% against +1%). In the repeated tests, though, pairs with such a low peak differed
-more: 5.5% (4.5 to 6.3) against 4.2% (3.5 to 4.7). So the lower grade has something to it, but the reason the app gives
-can be wrong: some athletes never get above 6.
+more: 5.5% (4.5 to 6.3) against 4.2% (3.5 to 4.7). So the lower grade has something to it and stays, but some athletes
+never get above 6. The app therefore asks whether the athlete went on to exhaustion, instead of saying that they did not.
 
 ### What this does not tell you
 

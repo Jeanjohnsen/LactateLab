@@ -56,7 +56,7 @@ function reason(r: VerdictReason, s: Say, stages: { intensity: number }[]): stri
     case 'few-stages':
       return `Only ${r.stages} stages. Aim for 6 to 8.`
     case 'stopped-early':
-      return `The last lactate was ${mmol(r.peak)}. This method needs a test to near exhaustion, and comes out too low without it.`
+      return `The highest lactate was ${mmol(r.peak)}. If the athlete could have gone on, this comes out too low.`
     case 'started-high':
       return 'Lactate was already high at the start, so the first rise is hard to see.'
     case 'early-dip':
@@ -79,7 +79,7 @@ function check(c: Check, s: Say): { title: string; text: string } {
     case 'stopped-early':
       return c.severity === 'stop'
         ? { title: `The test stopped at ${mmol(c.peak)}`, text: 'That is too early for methods that need the whole curve. Next time, go on until the athlete cannot hold the effort. Or choose a method that reads a fixed level.' }
-        : { title: `The highest lactate was ${mmol(c.peak)}`, text: 'The athlete may have stopped early. Dmax methods then come out too low.' }
+        : { title: `The highest lactate was ${mmol(c.peak)}`, text: 'Did the athlete go on to exhaustion? Then it is probably just their level: in one study half of such tests ended between 4 and 6 mmol/L. If they could have gone on, Dmax methods come out too low.' }
     case 'started-high':
       return { title: `Lactate was ${mmol(c.first)} at the start`, text: 'Food, nerves, a hard warm-up or a hard day before can do that. Start easier, or repeat the first sample.' }
     case 'early-dip':
@@ -96,8 +96,8 @@ function check(c: Check, s: Say): { title: string; text: string } {
       return { title: 'No rest sample', text: 'The first stage is used as the baseline instead. A sample before the warm-up makes LT1 better.' }
     case 'short-stages':
       return c.severity === 'warn'
-        ? { title: `${c.minutes}-minute stages are short`, text: 'Lactate needs time to reach the blood. Both thresholds come out too high. Use at least 3 minutes, better 4.' }
-        : { title: `${c.minutes}-minute stages`, text: 'With stages under 4 minutes, Modified Dmax has come out about 30 W above what riders could hold for an hour.' }
+        ? { title: 'Both thresholds are probably too high', text: `With ${c.minutes}-minute stages lactate does not have time to reach the blood. In one study with 1-minute stages LT1 averaged 244 W, while the riders' breathing put the first threshold at 200 W. Do not use LT1 as the limit for easy days. Use stages of at least 3 minutes, better 4.` }
+        : { title: `${c.minutes}-minute stages`, text: 'With 3-minute stages, Modified Dmax has come out 20 to 30 W above what riders could hold for 30 to 60 minutes. LT1 comes out a little higher too.' }
   }
 }
 
@@ -261,6 +261,7 @@ export const en = {
     hr: (bpm: number) => `${Math.round(bpm)} bpm`,
     lastStage: (without: string) => `Without the last stage it would be ${without}. Dmax methods always lean on the last stage, so go to the end every time.`,
     firm: 'The samples agree well. A good test.',
+    shortStages: (minutes: number, l: Level) => `With ${minutes}-minute stages ${l} is probably too high.${l === 'LT1' ? ' Keep easy days well below it.' : ''}`,
     easyTip: (v: string) => `For easy days, stay below ${v}, the low end of the range.`,
     report: 'Report to print',
     why: 'Why',
