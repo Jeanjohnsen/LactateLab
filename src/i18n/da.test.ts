@@ -3,12 +3,12 @@ import { METHOD_IDS, type Check, type VerdictReason } from 'lactatelab'
 import { da } from './da'
 import { en, type Say } from './en'
 
-const say: Say = { at: (v) => `<${v}>`, pct: (v) => `<${v}>` }
+const say: Say = { at: (v) => `<${v}>`, pct: (v) => `<${v}>`, pace: false }
 const stages = [{ intensity: 100 }, { intensity: 130 }]
 
 const REASONS: VerdictReason[] = [
   ...Object.keys(en.noAnswer).map((reason) => ({ code: 'no-answer', reason }) as VerdictReason),
-  { code: 'wide-interval', share: 12 }, { code: 'often-fails', share: 30 }, { code: 'one-stage', stage: 1, without: null, share: 1 },
+  { code: 'wide-interval', share: 12, below: 15, above: 9 }, { code: 'often-fails', share: 30 }, { code: 'one-stage', stage: 1, without: null, share: 1 },
   { code: 'one-stage', stage: 1, without: 140, share: 1 }, { code: 'few-stages', stages: 5 }, { code: 'stopped-early', peak: 4.2 },
   { code: 'started-high' }, { code: 'early-dip' }, { code: 'last-stage-flat' }, { code: 'suspect-sample', intensity: 130 },
 ]

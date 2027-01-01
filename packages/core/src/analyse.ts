@@ -174,10 +174,12 @@ function judge(t: Threshold, checks: Check[], stages: number, crossed: boolean):
 
   const shaky: VerdictReason[] = []
   const fair: VerdictReason[] = []
-  const half = t.interval ? (t.interval.high - t.interval.low) / 2 / t.intensity : null
-  const wide = (share: number): VerdictReason => ({ code: 'wide-interval', share })
-  if (half !== null && half > GRADE_LIMITS.fair) shaky.push(wide(half))
-  else if (half !== null && half > GRADE_LIMITS.firm) fair.push(wide(half))
+  if (t.interval) {
+    const below = 1 - t.interval.low / t.intensity
+    const above = t.interval.high / t.intensity - 1
+    const share = (below + above) / 2
+    if (share > GRADE_LIMITS.firm) (share > GRADE_LIMITS.fair ? shaky : fair).push({ code: 'wide-interval', share, below, above })
+  }
   if (t.interval && t.interval.failed > 0.5) return { grade: 'none', reasons: [{ code: 'often-fails', share: t.interval.failed }] }
   if (t.interval && t.interval.failed > 0.1) shaky.push({ code: 'often-fails', share: t.interval.failed })
 

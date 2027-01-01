@@ -2,7 +2,7 @@
  * Do the thresholds and their ranges hold for real athletes? Published step tests are run through the same code as the
  * app, and the answers compared with a second test of the same athlete, and with the intensity that athlete could hold.
  *
- *   node packages/core/scripts/validate.ts <folder> [retest] [compare] [steady] [ranges] [meter]
+ *   node packages/core/scripts/validate.ts <folder> [retest] [compare] [steady] [ranges] [meter] [before] [hold]
  *
  * The data are not in this repository. Put these four files, under their own names, anywhere below <folder>:
  *
@@ -11,7 +11,7 @@
  *   S1 File.XLSX                             Pallarés et al. 2016    doi:10.1371/journal.pone.0163389  CC BY 4.0
  *   Evaluation of Biosen vs Scout DATA.xlsx  2025                    doi:10.6084/m9.figshare.28263428  CC BY 4.0
  *
- * The results are quoted in docs/methods.md. All parts together take less than half a minute.
+ * The results are quoted in docs/methods.md. All parts together take about a minute.
  */
 import { readdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -19,7 +19,7 @@ import {
   analyse, compare, METERS, METHOD_IDS, METHODS, meterSd,
   type Analysis, type Grade, type MeterError, type MethodId, type Stage, type StepTest,
 } from '../src/index.ts'
-import { Polynomial } from '../src/curves.ts'
+import { Exponential, Polynomial } from '../src/curves.ts'
 import { Solver } from '../src/methods.ts'
 import { noiseFactor, normals, random } from '../src/noise.ts'
 import { athlete } from './made-up.ts'
@@ -158,7 +158,7 @@ function pallares() {
 // The arithmetic
 
 const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
-const sd = (v: number[]) => Math.sqrt(v.reduce((a, b) => a + (b - mean(v)) ** 2, 0) / (v.length - 1))
+const sd = (v: number[]) => v.length < 2 ? NaN : Math.sqrt(v.reduce((a, b) => a + (b - mean(v)) ** 2, 0) / (v.length - 1))
 const quantile = (v: number[], q: number) => [...v].sort((a, b) => a - b)[Math.round(q * (v.length - 1))]
 const correlation = (a: number[], b: number[]) =>
   a.reduce((s, v, i) => s + (v - mean(a)) * (b[i] - mean(b)), 0) / (a.length - 1) / sd(a) / sd(b)
@@ -447,7 +447,7 @@ if (part('meter')) {
     ['Heuberger (hand-held)', H.tests, METERS.handheld], ['Pallarés (hand-held)', P.tests, METERS.handheld], ['Jamnick (laboratory)', J.tests, METERS.laboratory],
   ] as const) report(name, tests.flatMap((t) => scatterOf(t.test, meter).map((s) => ({ athlete: t.athlete, ...s }))))
   for (const [name, meter] of Object.entries(METERS)) {
-    for (const times of [1, 1.5, 2]) {
+    for (const times of [0.7, 1, 1.3]) {
       const next = random(2016)
       const z = normals(next)
       const tests = Array.from({ length: 400 }, (_, i) => {
@@ -489,13 +489,14 @@ if (part('meter')) {
   }
 }
 
-if (part('meter')) {
-  // What the app would answer with an assumed error nearer to what 4d and 4e show. Nothing in the app uses these.
-  const larger = { handheld: { constant: 0.15, proportional: 0.075 }, laboratory: { constant: 0.08, proportional: 0.04 } }
-  console.log('\n4f. The same real tests if the assumed error were larger')
+/** What the app assumed until January 2027. The values now are 1.5 and 2 times as large. */
+const BEFORE = { handheld: { constant: 0.1, proportional: 0.05 }, laboratory: { constant: 0.04, proportional: 0.02 } }
+
+if (part('before')) {
+  console.log('\n4f. The same real tests with the error assumed before, and with the one assumed now')
   for (const [name, tests, meters] of [
-    ['Heuberger', H.tests, [METERS.handheld, larger.handheld]], ['Pallarés', P.tests, [METERS.handheld, larger.handheld]],
-    ['Jamnick', J.tests, [METERS.laboratory, larger.laboratory]],
+    ['Heuberger', H.tests, [BEFORE.handheld, METERS.handheld]], ['Pallarés', P.tests, [BEFORE.handheld, METERS.handheld]],
+    ['Jamnick', J.tests, [BEFORE.laboratory, METERS.laboratory]],
   ] as const) {
     for (const meter of meters) {
       const done = tests.map((t) => full(t, meter))
@@ -509,7 +510,67 @@ if (part('meter')) {
         return `${key.toUpperCase()} ±${fixed(quantile(half, 0.5), 1, 4)}%  firm/fair/shaky/none ${grades.join('/')}%` +
           (judged.length ? `  changed ${changed} of ${judged.length}, needed ${fixed(100 * quantile(judged.map((v) => v.needed!), 0.5), 0, 2)}%` : '')
       })
-      console.log(`    ${name.padEnd(10)} ${meter.constant.toFixed(2)} and ${(100 * meter.proportional).toFixed(1)}%   ${cells.join('   ')}`)
+      const odd = done.filter((t) => t.analysis.checks.some((c) => c.code === 'suspect-sample')).length
+      console.log(`    ${name.padEnd(10)} ${meter.constant.toFixed(2)} and ${(100 * meter.proportional).toFixed(1)}%   ${cells.join('   ')}   odd sample in ${odd} of ${done.length}`)
+    }
+  }
+}
+
+if (part('hold')) {
+  /*
+   * A real test has no known answer. So its best smooth curve is taken as the truth, and the test is made again around
+   * it with the scatter that the real samples of the same study had, the few wild ones included. Some of that scatter
+   * is a curve of another shape and not error, which makes the result a little too gloomy.
+   */
+  const smooth = (test: StepTest, meter: MeterError) => {
+    const { stages } = analyse(test, { uncertainty: false, methods: [] })
+    if (stages.length < 6) return null
+    const x = stages.map((s) => s.intensity)
+    const y = stages.map((s) => s.lactate)
+    const solver = new Solver(x)
+    const fit = (curve: { at: (x: number) => number }, parameters: number) => {
+      const truth = x.map((v) => Math.max(0.3, curve.at(v)))
+      const left = y.map((v, i) => (v - truth[i]) / meterSd(meter, truth[i]))
+      const df = x.length - parameters
+      const scale = Math.sqrt(x.length / df)
+      return { x, truth, rest: test.restLactate, left: left.map((v) => v * scale), spread: left.reduce((s, v) => s + v * v, 0) / df }
+    }
+    const fits = [fit(new Polynomial(solver.polynomial!, y), 4)]
+    const exponential = solver.exponential && Exponential.fit(solver.exponential, y)
+    if (exponential) fits.push(fit(exponential, 3))
+    return fits.sort((a, b) => a.spread - b.spread)[0]
+  }
+  console.log('\n4g. How often the 90% range holds the true value, when real tests are made again with their own scatter')
+  for (const [name, tests, before, now, copies] of [
+    ['Heuberger', H.tests, BEFORE.handheld, METERS.handheld, 5], ['Pallarés', P.tests, BEFORE.handheld, METERS.handheld, 30],
+    ['Jamnick', J.tests, BEFORE.laboratory, METERS.laboratory, 12],
+  ] as const) {
+    for (const meter of [before, now]) {
+      const next = random(2024)
+      const curves = tests.flatMap((t) => smooth(t.test, now) ?? [])
+      const pool = curves.flatMap((c) => c.left)
+      const again = (sd: number, v: number) => {
+        const noisy = Math.max(0.1, v + sd * pool[Math.floor(next() * pool.length)])
+        return now === METERS.handheld ? Math.round(noisy * 10) / 10 : noisy
+      }
+      const hit = { lt1: [] as boolean[], lt2: [] as boolean[] }
+      curves.forEach(({ x, truth, rest }, k) => {
+        const ideal = analyse({ sport: 'cycling', restLactate: rest, stages: x.map((v, i) => ({ intensity: v, lactate: truth[i] })) }, { uncertainty: false, methods: [] })
+        for (let c = 0; c < copies; c++) {
+          const test: StepTest = {
+            sport: 'cycling', restLactate: rest === undefined ? undefined : again(meterSd(now, rest), rest),
+            stages: x.map((v, i) => ({ intensity: v, lactate: again(meterSd(now, truth[i]), truth[i]) })),
+          }
+          const got = analyse(test, { meter, methods: [], replicates: 200, seed: k * copies + c })
+          for (const key of LEVELS) {
+            const real = ideal[key]?.intensity
+            const interval = got[key]?.interval
+            if (real != null && interval && got.verdicts[key].grade !== 'none') hit[key].push(real >= interval.low && real <= interval.high)
+          }
+        }
+      })
+      const share = (key: Key) => `${NAMES[key]} ${fixed((100 * hit[key].filter(Boolean).length) / hit[key].length, 0, 3)}% of ${hit[key].length}`
+      console.log(`    ${name.padEnd(10)} assumed ${meter.constant.toFixed(2)} and ${(100 * meter.proportional).toFixed(1)}%   ${share('lt1')}   ${share('lt2')}`)
     }
   }
 }

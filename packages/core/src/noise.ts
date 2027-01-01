@@ -5,15 +5,18 @@ import { Exponential, exponentialDesign, Polynomial, polynomialDesign } from './
 import type { Interval, MeterError, MethodId } from './types.ts'
 
 /**
- * Random error of common meters, as sd = sqrt(constant² + (proportional x lactate)²).
+ * Random error of one lactate sample in a step test, as sd = sqrt(constant² + (proportional x lactate)²).
  *
- * Hand-held: Mentzoni et al. (2024, doi:10.1007/s00421-024-05572-6) found a residual sd of 0.15 to 0.22 mmol/L for
- * four meters between 0.9 and 4.9 mmol/L; Bonaventura et al. (2015, PMC4306774) about 0.1 mmol/L at low and 0.4 at
- * high concentrations, 2 to 4%. Laboratory: 0.06 mmol/L between two stationary analysers (Mentzoni et al.).
+ * The meters themselves are better than this. Hand-held: Mentzoni et al. (2024, doi:10.1007/s00421-024-05572-6) found a
+ * residual sd of 0.15 to 0.22 mmol/L for four meters between 0.9 and 4.9 mmol/L; Bonaventura et al. (2015, PMC4306774)
+ * about 0.1 mmol/L at low and 0.4 at high concentrations. Laboratory: 0.06 between two analysers (Mentzoni et al.).
+ * With 0.10 and 5%, and 0.04 and 2%, the samples of 292 published step tests scattered 1.3 to 1.8 times as much as
+ * assumed, and samples from two fingers in one laboratory analyser differed about twice as much up to 8 mmol/L. The
+ * values are therefore 1.5 and 2 times those. See scripts/validate.ts and "The error of the samples" in docs/methods.md.
  */
 export const METERS = {
-  handheld: { constant: 0.1, proportional: 0.05 },
-  laboratory: { constant: 0.04, proportional: 0.02 },
+  handheld: { constant: 0.15, proportional: 0.075 },
+  laboratory: { constant: 0.08, proportional: 0.04 },
 } as const satisfies Record<string, MeterError>
 
 export function meterSd(meter: MeterError, lactate: number): number {
@@ -36,13 +39,13 @@ export function normals(next: () => number): () => number {
   return () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next())
 }
 
-/** How many samples' worth of trust the published meter error gets against the scatter of this one test. */
+/** How many samples' worth of trust the assumed error gets against the scatter of this one test. */
 const PRIOR_DF = 4
 
 /**
  * How much noisier (above 1) or cleaner (below 1) this test is than the meter alone would make it. A step test leaves
  * one to five degrees of freedom, far too few to estimate an error from the scatter alone, so the scatter only moves
- * the published error up or down.
+ * the assumed error up or down.
  *
  * Lactate does not follow a cubic exactly. Where an exponential curve fits better the scatter is taken from that one,
  * so that the shape of the curve is not mistaken for noise.

@@ -1,5 +1,6 @@
 import { KM_PER_MILE, METHODS, paceSeconds, parseNumber, parseRunning, runningText, type MethodId, type RunningUnit, type Sport } from 'lactatelab'
 import { t } from '@/i18n'
+import type { Say } from '@/i18n/en'
 
 /** How intensities are written for one sport: 268 W, 15.2 km/h or 3:57 /km. */
 export interface Units {
@@ -47,6 +48,10 @@ export function difference(before: number, after: number, u: Units): string {
 
 export const percent = (share: number, digits = 0) => t.percent(number(Math.abs(share) * 100, digits))
 export const mmol = (v: number) => number(v, 1)
+
+/** What the sentences about a test need to write its numbers. */
+export const sayIn = (u: Units): Say => ({ at: (v) => withUnit(v, u), pct: (share) => percent(share), pace: isPace(u) })
+
 export const signed = (v: number, digits = 0) =>
   `${Number(v.toFixed(digits)) === 0 ? '' : v > 0 ? '+' : '\u2212'}${number(Math.abs(v), digits)}`
 

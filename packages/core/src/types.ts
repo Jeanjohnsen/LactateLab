@@ -148,7 +148,8 @@ export interface Verdict {
 
 export type VerdictReason =
   | { code: 'no-answer'; reason: NoAnswer | 'stopped-early' | 'crossed' }
-  | { code: 'wide-interval'; share: number }
+  /** How far the range reaches below and above the threshold, and half its width, all as shares of the threshold. */
+  | { code: 'wide-interval'; share: number; below: number; above: number }
   | { code: 'often-fails'; share: number }
   | { code: 'one-stage'; stage: number; without: number | null; share: number }
   | { code: 'few-stages'; stages: number }
