@@ -106,6 +106,12 @@ strip, a late sample, a stage that was not steady.
 about 5%. The app shows that instead of hiding it, and suggests what helps: two rest samples averaged, more stages
 around the first rise, a laboratory analyser.
 
+### Why the number can sit at the end of its range
+
+Modified Dmax starts its line at the stage before the first rise of 0.4 mmol/L. When one rise is 0.3, a little error in
+a sample moves the start one stage down, and the answer jumps with it. The range then reaches much further to one side.
+That is a property of the method on that test, not a fault in the range.
+
 ### What the interval leaves out
 
 Day-to-day variation: sleep, carbohydrate, heat, the previous days' training. It belongs to the comparison of tests.

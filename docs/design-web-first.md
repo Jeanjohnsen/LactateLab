@@ -41,10 +41,10 @@ the phone.** That is the angle we keep.
 
 | | lactater 1.0 | LactateLab | Who is better |
 |---|---|---|---|
-| Number of methods | 20+ variants, incl. Stegmann, Keul, Simon | 15, the ones used in practice | lactater |
+| Number of methods | 20+ variants, incl. Stegmann, Keul, Simon | 16, the ones used in practice | lactater |
 | Sports | cycling, running, swimming, rowing | cycling, running, rowing | lactater |
 | Definitions from the original papers | yes | yes, and checked against lactater's published numbers | equal |
-| To first result | install R and the package, write code; or an older version on a server | open a page | **LactateLab** |
+| To a first result | install R and the package, write code; or an older version on a server | open a page | **LactateLab** |
 | On a phone, offline | recording only | everything | **LactateLab** |
 | Privacy | local in R; the hosted form sends the test to a server | never leaves the device, enforced by the page's security policy | **LactateLab** over the form, equal to R |
 | Uncertainty | on request (`ci = TRUE`), a few seconds | always on, updates as you type | **LactateLab** |
@@ -102,6 +102,9 @@ several hundred times with that error, every method is run again, and the middle
 The interval covers the samples only. Day-to-day variation is larger and belongs to the comparison of two tests. The
 app says this next to the number.
 
+**Call:** every default method leans on the last stage, so "without the last stage it would be X" is shown as a fact and not
+used to lower the grade. The grade counts how much the answer moves when one of the *other* stages is left out.
+
 ### When the test cannot carry a conclusion
 
 Dmax-type methods always return a number, also for a test that stopped at 2.5 mmol/L. **Call:** the app judges each
@@ -116,6 +119,24 @@ error and the sampling error of that very test. So a poor test cannot produce a 
 
 **Call:** IndexedDB in the browser, the existing SQLite file on the desktop, behind one interface. Backup to a file
 and back on both. The page tells the user that browsers may clear storage and that a backup is theirs to take.
+
+### What the page can do with a test
+
+**Call:** the built web page carries a content policy that lets it contact its own address only. "Nothing leaves this
+device" is then something the browser enforces, and Playwright tests it, not just something we write.
+
+### Test day
+
+**Call:** the clock is worked out from when it started, never counted up, so it is right after the phone has slept. The
+keypad puts the decimal point in itself, because meters show one decimal and wet fingers miss small keys. A sample that
+is due always comes before heart rate in the entry field.
+
+### Dropped from the first version
+
+- The simulated sensor and its button. It never read a real meter. The Rust command is still there.
+- Renaming or deleting an athlete in one go. The name now belongs to each test.
+- The running (% of threshold speed) and heart-rate (% of LTHR) zones, which had no source.
+- Saving a single test as `.lactate.json`. Old files can still be read, and the backup holds every test.
 
 ### The package
 
