@@ -1,5 +1,5 @@
 import type { Analysis, Change } from 'lactatelab'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { unitName, type Units } from '@/lib/format'
 import { lactateTicks, levelColor, sampleCurve, scale, useWidth } from '@/lib/chart'
 import { StageTicks } from './StageTicks'

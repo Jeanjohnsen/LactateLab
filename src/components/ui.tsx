@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import type { Grade, Level } from 'lactatelab'
 import { levelColor } from '@/lib/chart'
+import { number } from '@/lib/format'
 
 /** Says what just happened at the bottom of the screen. With a second argument it offers to undo it. */
 export type Notify = (text: string, undo?: () => void) => void
@@ -22,7 +23,7 @@ interface NumberFieldProps {
   column?: string
 }
 
-const plainShow = (v: number) => String(Math.round(v * 100) / 100)
+const plainShow = (v: number) => number(Math.round(v * 100) / 100)
 const plainRead = (text: string) => {
   const s = text.trim().replace(',', '.')
   return /^\d*\.?\d+$|^\d+\.$/.test(s) ? Number(s) : null

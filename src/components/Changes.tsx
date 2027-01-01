@@ -1,5 +1,5 @@
 import type { Comparison, SameEffort } from 'lactatelab'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { difference, mmol, percent, signed, withUnit, type Units } from '@/lib/format'
 import { LevelKey } from './ui'
 
@@ -17,7 +17,7 @@ export function Changes({ result, units }: { result: Comparison; units: Units })
               <>
                 <p className="mt-1 text-3xl font-semibold">
                   {difference(c.before!.intensity!, c.after!.intensity!, units)}
-                  <span className="ml-2 text-lg font-normal">{signed(c.share! * 100, 0)}%</span>
+                  <span className="ml-2 text-lg font-normal">{t.percent(signed(c.share! * 100))}</span>
                 </p>
                 <p className="text-ink-2">{withUnit(c.before!.intensity!, units)} {t.to} {withUnit(c.after!.intensity!, units)}</p>
               </>

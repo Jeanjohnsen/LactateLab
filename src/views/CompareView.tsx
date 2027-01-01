@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Changes, SameEffortTable } from '@/components/Changes'
 import { CompareFigure } from '@/components/CompareFigure'
 import { Field, NumberField, type Notify } from '@/components/ui'
-import { en as t } from '@/i18n'
-import { dateText } from '@/lib/format'
+import { t } from '@/i18n'
+import { athleteName, dateText } from '@/lib/format'
 import { byDate, earlierTest, library } from '@/lib/library'
 import { usePair } from '@/lib/useComparison'
 import { examples } from '@/state/examples'
@@ -25,7 +25,7 @@ export function CompareView({ tests, reload, notify }: { tests: Session[] | null
   }
 
   const title = (s: Session) =>
-    [...(usable && s.id === session.id ? [t.compare.current] : []), dateText(s.date), s.athlete.trim() || t.library.unnamed, t.sport[s.sport]].join(', ')
+    [...(usable && s.id === session.id ? [t.compare.current] : []), dateText(s.date), athleteName(s).trim() || t.library.unnamed, t.sport[s.sport]].join(', ')
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">

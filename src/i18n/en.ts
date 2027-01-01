@@ -1,7 +1,7 @@
 import type { Check, CompareNote, Grade, Level, MethodId, NoAnswer, Sport, VerdictReason, ZoneModel } from 'lactatelab'
 
 /** Pieces of a sentence that the app formats: an intensity with its unit, a percentage, a stage. */
-interface Say {
+export interface Say {
   /** "268 W" */
   at: (v: number) => string
   pct: (share: number) => string
@@ -108,6 +108,9 @@ const method: Record<MethodId, string> = {
   fixed_4: 'Where the curve passes 4 mmol/L. The oldest rule, and the same number for everyone.',
 }
 
+/** The names come with the calculations. Here are those that are called something else in this language. */
+const methodNames: Partial<Record<MethodId, string>> = {}
+
 const zoneNames: Record<ZoneModel, { name: string; note: string; zones: [name: string, feel: string][] }> = {
   five: {
     name: 'Five zones',
@@ -154,14 +157,20 @@ const compareNotes: Record<CompareNote, string> = {
 
 export const en = {
   locale: 'en-GB',
+  decimalMark: '.',
+  /** Between values on one line. Not a comma where the decimals have one. */
+  listSeparator: ', ',
+  percent: (v: string) => `${v}%`,
   app: 'LactateLab',
+  /** The same as in index.html, which is what shows before the app has started. */
+  pageTitle: 'LactateLab: thresholds from a lactate step test',
   to: 'to',
   noDate: 'No date',
   units: { watts: 'W', speed: 'km/h', pace: '/km', 'pace-mile': '/mi', bpm: 'bpm', mmol: 'mmol/L', wattsPerKg: 'W/kg' },
   paceChange: (abs: number, seconds: number, unit: string) => (abs === 0 ? 'No change' : `${abs} s${unit} ${seconds > 0 ? 'faster' : 'slower'}`),
   sport: { cycling: 'Cycling', running: 'Running', rowing: 'Rowing' } satisfies Record<Sport, string>,
   nav: { test: 'Test', day: 'Test day', compare: 'Compare', library: 'Library', report: 'Report', main: 'Main' },
-  level, grade, reason, check, noAnswer, method, zoneNames, compareNotes,
+  level, grade, reason, check, noAnswer, method, methodNames, zoneNames, compareNotes,
   undo: 'Undo',
   close: 'Close',
   cancel: 'Cancel',
@@ -170,6 +179,8 @@ export const en = {
     banner: 'This is a made-up test, so you can see what you get.',
     start: 'Enter my own',
     tag: 'Made-up example',
+    /** What the athletes in src/state/examples.ts are called on screen. */
+    names: { 'Example rider': 'Example rider', 'Example runner': 'Example runner' } as Partial<Record<string, string>>,
   },
 
   sheet: {
@@ -267,6 +278,7 @@ export const en = {
     zone: 'Zone',
     effort: 'Effort',
     hr: 'Heart rate',
+    hrLimit: (v: string) => `${v} bpm`,
     below: (v: string) => `Below ${v}`,
     above: (v: string) => `Above ${v}`,
     slower: (v: string) => `Slower than ${v}`,

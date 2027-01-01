@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Delete, Pause, Play, Square, X } from 'lucide-react'
 import { clock, type Sport } from 'lactatelab'
 import { Choice, Dialog, Field, NumberField, type Notify } from '@/components/ui'
-import { en as t } from '@/i18n'
+import { t } from '@/i18n'
 import { cue, unlockSound, useScreenOn } from '@/lib/cue'
 import { finishedStages, fromDigits, moment, type Moment } from '@/lib/day'
-import { editable, parse, withUnit, type Units } from '@/lib/format'
+import { editable, mmol, parse, withUnit, type Units } from '@/lib/format'
 import { effortOf, noSample, toSession, useDay, type Day } from '@/state/day'
 import { useStore } from '@/state/session'
 
@@ -109,7 +109,7 @@ function Running({ day, notify }: { day: Day; notify: Notify }) {
   const effort = (stage: number) => withUnit(effortOf(plan, stage), units)
   const isHr = entry?.kind === 'heartRate'
   const typed = digits === '' ? null : isHr ? Number(digits) : fromDigits(digits)
-  const shown = typed === null ? '' : isHr ? String(typed) : typed.toFixed(1)
+  const shown = typed === null ? '' : isHr ? String(typed) : mmol(typed)
   const sensible = typed !== null && typed > 0 && (isHr ? typed >= 30 && typed <= 250 : typed <= 35)
 
   const done = (act: () => void) => {
@@ -202,7 +202,7 @@ function Running({ day, notify }: { day: Day; notify: Notify }) {
               <button type="button" aria-label={t.day.change(i + 1)} onClick={() => pick(i)}
                 className={`min-h-12 min-w-17 rounded-sm border px-2 text-left leading-tight ${chosen && chosen.kind !== 'rest' && chosen.stage === i ? 'border-ink border-2' : 'border-line'}`}>
                 <span className="block text-xs text-ink-2">{effort(i)}</span>
-                <span className="font-semibold">{s.lactate === null ? '\u2013' : s.lactate.toFixed(1)}</span>
+                <span className="font-semibold">{s.lactate === null ? '\u2013' : mmol(s.lactate)}</span>
                 {s.heartRate !== null && <span className="text-sm text-ink-2"> {s.heartRate}</span>}
               </button>
             </li>
@@ -218,7 +218,7 @@ function Running({ day, notify }: { day: Day; notify: Notify }) {
                 {entry.kind === 'rest' ? t.day.enterLactate(t.sheet.rest.toLowerCase())
                   : entry.kind === 'lactate' ? t.day.enterLactate(effort(entry.stage)) : t.day.enterHr(effort(entry.stage))}
               </p>
-              <output className="text-5xl leading-none font-semibold" aria-live="polite" data-testid="entry">{shown || (entry.kind === 'rest' && day.rest !== null ? day.rest.toFixed(1) : '\u2013')}</output>
+              <output className="text-5xl leading-none font-semibold" aria-live="polite" data-testid="entry">{shown || (entry.kind === 'rest' && day.rest !== null ? mmol(day.rest) : '\u2013')}</output>
             </div>
             <div className="grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-2" style={{ maxHeight: '22rem' }}>
               {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <Key key={d} onPress={() => press(d)}>{d}</Key>)}

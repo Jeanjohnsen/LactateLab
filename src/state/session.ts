@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import {
   DEFAULT_LT1, DEFAULT_LT2, type MethodId, type RunningUnit, type Sport, type StepTest, type ZoneModel,
 } from 'lactatelab'
+import { setLanguage, type Language } from '@/i18n'
 import { exampleCycling } from './examples'
 
 export interface Row {
@@ -47,6 +48,8 @@ export interface Protocol {
 }
 
 export interface Prefs {
+  /** Null until someone chooses: then the app follows the browser. */
+  language: Language | null
   runningUnit: RunningUnit
   /** The athlete's or coach's own test-retest variation in percent. */
   retestCv: number | null
@@ -149,6 +152,7 @@ interface Store {
 }
 
 const savedPrefs = read<Prefs>(PREFS)
+setLanguage(savedPrefs?.language ?? null)
 
 export const useStore = create<Store>((set, get) => {
   const change = (session: Session) => set({ session })
@@ -156,7 +160,7 @@ export const useStore = create<Store>((set, get) => {
   return {
     session: draft?.rows && draft.sport ? { ...newSession(draft.sport, DEFAULT_PROTOCOLS[draft.sport]), ...draft } : exampleCycling(),
     prefs: {
-      runningUnit: 'pace', retestCv: null, sound: true, ...savedPrefs,
+      language: null, runningUnit: 'pace', retestCv: null, sound: true, ...savedPrefs,
       protocols: { ...DEFAULT_PROTOCOLS, ...savedPrefs?.protocols },
     },
     replaced: null,
@@ -195,6 +199,8 @@ export const useStore = create<Store>((set, get) => {
 })
 
 useStore.subscribe((state, before) => {
+  // Runs before React hears of the change, because it subscribed first. So the screens find the new texts in place.
+  if (state.prefs.language !== before.prefs.language) setLanguage(state.prefs.language)
   if (state.session !== before.session) write(DRAFT, state.session)
   if (state.prefs !== before.prefs) write(PREFS, state.prefs)
 })

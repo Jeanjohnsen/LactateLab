@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { METHODS, type Analysis, type Level, type MethodId, type Threshold } from 'lactatelab'
-import { en as t } from '@/i18n'
-import { range, shortSource, value, withUnit, type Units } from '@/lib/format'
+import { t } from '@/i18n'
+import { methodName, range, shortSource, value, withUnit, type Units } from '@/lib/format'
 import { useAllMethods } from '@/lib/useAnalysis'
 import { useStore } from '@/state/session'
 import { levelColor, scale } from '@/lib/chart'
@@ -62,7 +62,7 @@ function MethodRow({ m, analysis, units, used, onUse }: {
   return (
     <li className="grid gap-x-5 gap-y-1 border-b border-line py-3 sm:grid-cols-[1fr_15rem]">
       <div>
-        <p className="font-medium">{info.name}</p>
+        <p className="font-medium">{methodName(m.method)}</p>
         <p className="text-sm text-ink-2">{t.method[m.method]}</p>
         <p className="text-sm text-ink-2">
           {info.reference.doi
@@ -83,7 +83,7 @@ function MethodRow({ m, analysis, units, used, onUse }: {
           </>
         )}
         {used ? <p className="mt-1 font-medium">{t.methods.inUse}</p> : (
-          <button type="button" className="button mt-1" onClick={() => onUse(m.method)}>{t.methods.use(info.name)}</button>
+          <button type="button" className="button mt-1" onClick={() => onUse(m.method)}>{t.methods.use(methodName(m.method))}</button>
         )}
       </div>
     </li>
