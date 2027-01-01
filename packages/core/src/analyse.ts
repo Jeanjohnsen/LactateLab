@@ -55,7 +55,9 @@ export function cleanTest(test: StepTest): CleanTest {
     })
   const { stageMinutes, lastStageMinutes } = test
   const n = stages.length
-  if (n > 1 && present(stageMinutes) && present(lastStageMinutes) && lastStageMinutes > 0 && lastStageMinutes < stageMinutes) {
+  // The minutes belong to the last stage started. Without a sample from it there is no stage here to move.
+  const lastStarted = Math.max(...test.stages.map((s) => (present(s.intensity) ? s.intensity : 0)))
+  if (n > 1 && stages[n - 1].intensity === lastStarted && present(stageMinutes) && present(lastStageMinutes) && lastStageMinutes > 0 && lastStageMinutes < stageMinutes) {
     const before = stages[n - 2].intensity
     const last = stages[n - 1]
     stages[n - 1] = { ...last, intensity: before + (last.intensity - before) * (lastStageMinutes / stageMinutes) }

@@ -23,6 +23,10 @@ describe('putting a test in order', () => {
     const c = cleanTest({ ...cycling(X, GOOD), stageMinutes: 4, lastStageMinutes: 3 })
     expect(c.stages.at(-1)!.intensity).toBe(330)
   })
+  it('leaves the stage before alone when the unfinished one has no sample', () => {
+    const c = cleanTest({ sport: 'cycling', stages: stages([100, 140, 180], [1, 2, NaN]), stageMinutes: 4, lastStageMinutes: 1 })
+    expect(c.stages.at(-1)!.intensity).toBe(140)
+  })
 })
 
 describe('numbers', () => {
