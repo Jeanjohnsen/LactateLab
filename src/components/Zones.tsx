@@ -31,8 +31,8 @@ export function ZoneTable({ zones, model, units }: { zones: Zone[]; model: ZoneM
             <tr key={z.number}>
               <td>
                 <span className="flex gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center font-medium" style={{ background: `var(--zone-${shade})`, color: `var(--on-zone-${shade})` }}>{z.number}</span>
-                  <span><span className="font-medium">{name}</span><span className={`block text-sm text-ink-2 ${zones.length > 5 ? 'print:ml-2 print:inline' : ''}`}>{feel}</span></span>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center font-medium print:h-6 print:w-6" style={{ background: `var(--zone-${shade})`, color: `var(--on-zone-${shade})` }}>{z.number}</span>
+                  <span><span className="font-medium">{name}</span><span className="block text-sm text-ink-2 print:ml-2 print:inline">{feel}</span></span>
                 </span>
               </td>
               <td className="sm:whitespace-nowrap">{limits(z.from, z.to, (v) => value(v, units), (v) => `${v} ${unitName(units)}`, isPace(units))}</td>

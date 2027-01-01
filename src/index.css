@@ -222,15 +222,12 @@
     font-size: 14px;
   }
   .table th, .table td {
-    padding-block: 0.3rem;
+    padding-block: 0.2rem;
   }
   .no-print {
     display: none !important;
   }
   .keep {
     break-inside: avoid;
-  }
-  .new-page {
-    break-before: page;
   }
 }
