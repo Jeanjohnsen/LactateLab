@@ -4,6 +4,8 @@ Type in a lactate step test and see both thresholds, **how sure they are**, and 
 running and rowing. It runs in the browser on a phone or a laptop, works offline after the first visit, needs no
 account, and never sends your test anywhere.
 
+**Open it: [laktat.hojfrekvens.xyz](https://laktat.hojfrekvens.xyz)**
+
 ![A made-up cycling test. LT1 is 218 W, likely 194 to 230 W. LT2 is 269 W, likely 260 to 282 W. The curve shows each threshold as a band.](docs/images/test.png)
 
 *The test in the picture is made up.*
@@ -75,6 +77,7 @@ npm run preview    # the built site at http://localhost:4173, with offline suppo
 ```
 
 `dist/` uses relative paths, so it can be put in any folder on any static host. Offline use needs https or localhost.
+Every change to `main` is published to [laktat.hojfrekvens.xyz](https://laktat.hojfrekvens.xyz) when all tests pass.
 
 ### Desktop app
 
