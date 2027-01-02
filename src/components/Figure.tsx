@@ -36,7 +36,8 @@ export function Figure({ analysis, units, zones, how = false, still = false }: P
   const { stages, curve, baseline, verdicts } = analysis
   if (!curve) return null
   const width = still ? 680 : measured
-  const plot = still || width < 480 ? 210 : 270
+  // Lower on paper, so that the chart and seven zones share the first page with a long name and a warning.
+  const plot = still ? 160 : width < 480 ? 210 : 270
   const bottom = TOP + plot
   const withHr = stages.filter((s) => s.heartRate !== undefined)
   const hrHeight = withHr.length > 1 ? 64 : 0

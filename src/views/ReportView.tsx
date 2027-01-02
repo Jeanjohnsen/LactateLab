@@ -61,7 +61,6 @@ export function ReportView({ analysis, units, tests }: { analysis: Analysis; uni
           </Part>
         )}
 
-        <div className="new-page" />
         <Part title={t.report.sure}>
           <ul className="space-y-1.5">
             {pairs.map(([th, v]) => v.grade !== 'none' && th.interval && (
